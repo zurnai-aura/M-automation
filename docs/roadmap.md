@@ -12,14 +12,16 @@ Het [marktonderzoek naar vijftien proposities](marktonderzoek.md) blijft de onde
 - Lokale module-uitvoerder met toggles, overlap-/quotacontrole, uitvoeringslog en stop-/overspendgrenzen.
 - Beperkte lokale productfeed-CSV-check met foutcodes en JSON-rapport; geen volledige Merchant-validatie of klantvriendelijk eindpakket zonder review.
 - Behouden survey-demo, tests en niet-destructieve toevoeging van een portfolio aan oude snapshots.
+- [OpenRouter-fundament](ai-setup.md): backend-only sleutel, dynamische modellen/prijzen, verplicht free-only, mockstandaard, begrensde fallback, USD-token-/kostenregistratie, persistente limieten en noodstop.
+- Eerste ondersteunde Sales-workflow: geselecteerd behoeftebewijs → intern pilotconcept → versiegebonden eigenaarreview. Geen automatische verzending, overeenkomst of geldboeking. Negen rollen zijn configureerbaar; geen negen autonome agents gebouwd.
 
-Nog niet beschikbaar: autonoom leadonderzoek, e-mailuitvoering, CRM, voorstellen/contracten, volledige project- en leveringsworkflow, facturatieconnectoren of een werkende commerciële multi-agentorganisatie. De huidige uitvoerder weigert betaalde/externe modules volledig. Deze documentwijziging implementeert die functies niet.
+Nog niet beschikbaar: autonoom leadonderzoek, e-mailuitvoering, CRM, commerciële contractuitvoering, volledige project-/leveringsworkflow, facturatieconnectoren of een autonoom opererende onderneming. De lokale module-uitvoerder blijft betaald/extern werk weigeren. De afzonderlijke AI-gateway mag alleen expliciet aangeleverde publieke/synthetische conceptcontext verwerken binnen zijn prijs-/privacybeleid. De strikte live gratis route is door providerprivacy beperkt; de ene geslaagde synthetische proef geeft geen productie- of klantdata-acquisitierechten.
 
 ## Fase 1 — Eén verkoopgereed aanbod, minimaal nieuwe techniek
 
 **Doel:** een concrete beperkte dienst die we betrouwbaar kunnen aanbieden en leveren. Begin met de feed-herstelpilot; tenderbriefing en API-contractbewaking krijgen parallel alleen begrensd bewijswerk.
 
-1. Maak één offerte-/aanbodblad, synthetisch voorbeeld, klantinvoercheck en acceptatiecriteria voor de bestaande feedchecker.
+1. Gebruik de begrensde behoefte→pilotconceptworkflow waar zij voorbereiding bespaart; maak vervolgens één eigenaar-gecontroleerd aanbodblad, voorbeeldherstelkaart, klantinvoercheck en acceptatiecriteria. Vergelijk met een deterministisch sjabloon voordat extra AI-stappen worden toegevoegd.
 2. Testprijs als aanname: €39 exclusief eventueel toepasselijke btw, voor één passende export van maximaal 200 rijen/12 KB, menselijke controle, herstelkaart en één verduidelijkingsronde.
 3. Leg uitsluitingen, beschikbare capaciteit, bewaartermijn en afhandeling van ongeschikte invoer vast. Geen certificering, advertentieresultaat of niet-geteste controle beloven.
 4. Laat de eigenaar prijs, voorwaarden, facturatie-/ontvangstwijze en definitieve verkooptekst beoordelen. Geen checkout, publieke klantomgeving of nieuwe abonnementen bouwen als dat niet nodig is.
@@ -103,3 +105,9 @@ De bedragen zijn ambities, geen voorspellingen of toegangspoorten die onderzoek 
 - Nieuwe uitgaven, grotere bevoegdheden, prijs-/contractwijzigingen en belangrijke externe beslissingen blijven expliciete eigenaarbesluiten.
 
 Het eindbeeld is een private AI-bedrijfsvoering die daadwerkelijk klanten bedient en winst genereert. De eerstvolgende stap blijft klein en toetsbaar: één passend probleem, één concrete koper, één gecontroleerde levering en één echte betaling.
+
+## Eerstvolgende economische proef na de AI-integratie
+
+Meet op drie openbare/synthetische cases de voorbereidingstijd en correcties met en zonder AI. Een voorgestelde startgrens is twintig minuten totale besparing, zonder geaccepteerde verzonnen feiten of onbevoegde handelingen. Bij onvoldoende voordeel het gewone sjabloon gebruiken. De commerciële gate blijft een echte betalende klant, niet een werkend modelantwoord.
+
+Het [gerichte vervolgonderzoek](ai-business-validation.md) houdt naast feedherstel een beperkte aanvraag-/CRM-overdrachtsproef voor installatie-/servicebedrijven open. Generiek AI-webdesign wordt alleen verder getoetst bij een specifieke ontbrekende klantuitkomst; een AI-builder of mooi dashboard alleen is geen voldoende propositie. Enquêtes blijven onafhankelijk parallel.

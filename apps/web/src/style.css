@@ -2548,3 +2548,81 @@ th {
     font-size: 12px;
   }
 }
+.ai-management {
+  padding-bottom: 30px;
+}
+.ai-management .panel {
+  margin-bottom: 22px;
+}
+.ai-management .ai-stop {
+  background: #9e493a;
+  color: #fff;
+  border-color: #9e493a;
+}
+.ai-management .ai-word-stat {
+  font-size: 22px;
+}
+.ai-management .ai-cost-stat {
+  font-size: 22px;
+}
+.ai-management .stat-card > p {
+  white-space: normal;
+  line-height: 1.6;
+}
+.ai-management .stat-label {
+  font-size: 12px;
+}
+.ai-model-table {
+  max-height: 360px;
+  overflow: auto;
+}
+.ai-model-table th {
+  position: sticky;
+  top: 0;
+}
+.ai-model-table td {
+  font-size: 12px;
+}
+.ai-draft {
+  border-top: 1px solid #e1e9de;
+  padding: 22px;
+}
+.ai-draft > p,
+.ai-draft li {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #50694d;
+}
+.ai-draft h3 {
+  font-size: 14px;
+  margin: 17px 0 8px;
+}
+.ai-draft ul {
+  padding-left: 22px;
+}
+.ai-draft > .button {
+  margin-top: 15px;
+}
+.ai-draft .portfolio-form {
+  padding: 20px 0 0;
+}
+.ai-management select[multiple] {
+  min-height: 110px;
+}
+@media (max-width: 760px) {
+  .ai-management .page-heading {
+    flex-wrap: wrap;
+  }
+  .ai-management .page-heading .button {
+    margin-top: 0;
+  }
+  .ai-management .panel-heading {
+    flex-wrap: wrap;
+  }
+  .ai-management .stat-card > strong {
+    font-size: 21px;
+  }
+  .ai-draft {
+    padding: 16px;
+  }
+}

@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { createSeed } from "../data/seed.js";
 import "../models/index.js";
 import { createPortfolioSeed } from "../portfolio/seed.js";
+import { createAIState } from "../ai/state.js";
 /** Both stores expose the same state and serialized mutation contract.
  * MongoDB persists a single atomic snapshot (and keeps normalized model definitions
  * available for the next migration). Single-process, single-user foundation.
@@ -21,6 +22,7 @@ export async function createStore(config) {
   state ||= await createSeed();
   // Add a separate empty real ledger to existing snapshots without changing survey data.
   state.portfolio ??= createPortfolioSeed();
+  state.ai ??= createAIState();
   let queue = Promise.resolve();
   return {
     read: () => structuredClone(state),

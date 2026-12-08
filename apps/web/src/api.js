@@ -1,9 +1,9 @@
-export async function request(path, method = "GET", body) {
+export async function request(path, method = "GET", body, timeoutMs = 15000) {
   const response = await fetch(`/api${path}`, {
     method,
     headers: method === "GET" ? {} : { "Content-Type": "application/json" },
     body: method === "GET" ? undefined : JSON.stringify(body || {}),
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error?.message || "Request failed");

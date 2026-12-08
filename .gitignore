@@ -8,3 +8,6 @@ dist/
 coverage/
 playwright-report/
 test-results/
+
+# Local-only verification, provider metadata and private runtime data
+.local/

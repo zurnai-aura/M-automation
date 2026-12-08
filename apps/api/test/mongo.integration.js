@@ -97,3 +97,45 @@ test("old survey snapshots gain an empty independent portfolio without changing 
     await store?.close();
   }
 });
+
+test("AI usage, emergency stop, limits and draft memory persist in MongoDB without storing credentials", async () => {
+  const { createAIService } = await import("../src/ai/service.js");
+  const uri = new URL(
+    process.env.MONGODB_TEST_URI || "mongodb://127.0.0.1:27017",
+  );
+  uri.pathname = `/income_hub_test_${randomUUID().replaceAll("-", "")}`;
+  const config = readConfig({
+    STORAGE: "mongodb",
+    MONGODB_URI: uri.toString(),
+  });
+  let store;
+  try {
+    store = await createStore(config);
+    let service = createAIService(store, config);
+    await service.runBrief({
+      experimentId: "feed-quality",
+      need: "Synthetic verification only",
+      privacy: "synthetic",
+      complexity: "simple",
+      evidenceIds: ["ai-demo-feed-need"],
+      requestId: "mongo-ai-test",
+    });
+    await service.setLimits({ maxRequestsPerDay: 1 });
+    await service.emergencyStop(true, "Test owner stop");
+    await store.close();
+    store = await createStore(config);
+    service = createAIService(store, config);
+    const overview = await service.overview();
+    assert.equal(overview.usage.mock.day.requests, 1);
+    assert.equal(overview.emergencyStop, true);
+    assert.equal(overview.limits.maxRequestsPerDay, 1);
+    assert.equal(overview.approvals[0].status, "pending");
+    assert.equal(store.read().ai.memories.length, 1);
+    assert.equal(store.read().portfolio.entries.length, 0);
+    assert.equal("apiKey" in store.read().ai, false);
+  } finally {
+    if (mongoose.connection.readyState === 1)
+      await mongoose.connection.dropDatabase();
+    await store?.close();
+  }
+});

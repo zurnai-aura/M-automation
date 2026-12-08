@@ -1,3 +1,4 @@
+import { readAIConfig } from "../ai/config.js";
 function integer(value, fallback, min, max) {
   const number = value === undefined ? fallback : Number(value);
   if (!Number.isInteger(number) || number < min || number > max)
@@ -24,6 +25,7 @@ export function readConfig(env = process.env) {
     throw new Error("WEB_ORIGIN must be local");
   return {
     host,
+    ai: readAIConfig(env),
     port: integer(env.PORT, 3001, 1, 65535),
     webOrigin,
     storage,

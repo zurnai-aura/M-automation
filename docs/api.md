@@ -48,3 +48,23 @@ Ledger kinds: `revenue`, `expense`, `refund`, `expense_refund`; `reversal` wordt
 Tijdcategorieën: discovery, sales, delivery, development, support, survey, admin. Maximaal 1.440 minuten per post; unieke referentie per experiment. `occurredAt` mag niet in de toekomst liggen. Source URLs worden alleen opgeslagen en nooit opgehaald. Geen raw CSV, klantgegevens of secrets in runlogs. Een mislukt moduleproces maakt een failed-runrecord.
 
 De lokale uitvoerder weigert betaalde of externe descriptors (403), disabled/stopped/paused/over-budget uitvoering (409) en meer dan 60 modulestarts per uur (429). Er is nog geen extern approval-/spendendpoint. De oude `/automation/run` en surveyscheduler respecteren de gekoppelde surveybeleidgrens eveneens.
+
+## AI-gateway en interne conceptworkflow
+
+Geen endpoint accepteert een API-sleutel of willekeurige provider-URL. Gebruik de genegeerde root `.env`; zie [AI-setup en privacygrenzen](ai-setup.md). Geen modeltools, mailverzending of betaalde uitvoering.
+
+| Method | Path                         | Purpose / body                                                                                                                                              |
+| ------ | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/ai`                        | Gesanitiseerde configuratie, limieten, modellen, rollen, live/mockverbruik, taken en interne reviews                                                        |
+| POST   | `/ai/models/refresh`         | `{}`; mode-specifieke catalogus met prijs/capabilitymetadata ophalen                                                                                        |
+| POST   | `/ai/connection`             | `{}`; alleen read-only OpenRouter sleutel-/creditcontrole; geen generatie                                                                                   |
+| PATCH  | `/ai/agents/:id`             | `primaryModel` (null = capabilityselectie), `fallbackModels` (max2), `enabled`; elke expliciete keuze moet gecontroleerd gratis zijn                        |
+| PATCH  | `/ai/limits`                 | Bestaande `.env`-plafonds aanscherpen: dailyBudgetMicros, monthlyBudgetMicros, maxRequestsPerDay, maxRequestsPerTask, maxIterationsPerTask, maxOutputTokens |
+| POST   | `/ai/workflows/pilot-brief`  | experimentId, need, complexity (simple/complex), privacy (public/synthetic), 1–5 evidenceIds, unieke requestId, optioneel maxIterations                     |
+| POST   | `/ai/approvals/:id`          | decision (approved/rejected), note; alleen interne conceptreview, geen externe bevoegdheid                                                                  |
+| POST   | `/ai/stop`                   | stopped boolean, reason; noodstop of gecontroleerd hervatten                                                                                                |
+| POST   | `/ai/attempts/:id/reconcile` | Alleen uncertain: costMicros (USD), inputTokens, outputTokens, evidenceRef; handmatige providerreconciliatie                                                |
+
+AI-bedragen zijn USD-micro-eenheden, geen EUR-cashboekingen. Per-agent en per-experiment aggregaten zitten in de UTC-dag/maandcounters; een poging koppelt deze aan taskId en aangevraagd/gerapporteerd model. Unknown usage blijft onbekend en blokkeert vervolgaanvragen. In-memory opslag is voor mock; live generatie vereist MongoDB. Een herhaalde requestId retourneert 409 in plaats van nogmaals te genereren.
+
+De huidige prompt-/outputvalidator biedt structuurcontrole, geen garantie van waarheid of volledige persoonsgegevensdetectie. Het mockfixturebewijs staat alleen in `ai.demoEvidence`, nooit in de zakelijke marktsignalen of inkomsten. Er zijn negen configuratierollen; uitsluitend sales heeft nu een begrensde interne conceptworkflow.

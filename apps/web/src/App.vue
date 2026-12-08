@@ -2,12 +2,14 @@
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import Icon from "./components/Icon.vue";
 import PortfolioView from "./components/PortfolioView.vue";
+import AIManagement from "./components/AIManagement.vue";
 import PlatformMark from "./components/PlatformMark.vue";
 import EarningsChart from "./components/EarningsChart.vue";
 import OpportunityTable from "./components/OpportunityTable.vue";
 import { request } from "./api.js";
 const nav = [
   { id: "portfolio", name: "Inkomstenportfolio", icon: "layers" },
+  { id: "ai", name: "AI-beheer", icon: "bolt" },
   { id: "overview", name: "Survey demo", icon: "grid" },
   { id: "opportunities", name: "Opportunities", icon: "surveys" },
   { id: "history", name: "Survey history", icon: "history" },
@@ -302,7 +304,9 @@ onUnmounted(() => {
           ><span class="demo-tag"
             ><span></span
             >{{
-              page === "portfolio" ? "Eigen registraties" : "Survey demo"
+              ["portfolio", "ai"].includes(page)
+                ? "Private workspace"
+                : "Survey demo"
             }}</span
           >
           <div class="notification-container">
@@ -349,6 +353,7 @@ onUnmounted(() => {
           <span class="spinner"></span>Loading your workspace…
         </div>
         <PortfolioView v-else-if="page === 'portfolio'" />
+        <AIManagement v-else-if="page === 'ai'" />
         <template v-else-if="workspace">
           <div class="page-heading">
             <div>
@@ -980,9 +985,11 @@ onUnmounted(() => {
                   </div>
                 </div>
                 <p class="settings-note">
-                  This version makes no OpenAI requests. An AI integration,
-                  budget enforcement and token-based cost tracking are planned
-                  for a later phase. Mock scans are limited to
+                  These counters belong to the legacy survey demo. Open
+                  AI-beheer for OpenRouter usage. This version makes no OpenAI
+                  requests. An AI integration, budget enforcement and
+                  token-based cost tracking are planned for a later phase. Mock
+                  scans are limited to
                   {{ workspace.usage.limitCallsPerHour }} per hour.
                 </p>
               </section>

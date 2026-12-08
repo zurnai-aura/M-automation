@@ -64,3 +64,13 @@ Het profiel omvat niet alle vereisten van Google, alternatieve structured titles
 ## Hergebruik en operationele grenzen
 
 Express behoudt request-IDs, JSON/bodylimieten, loopback-hostrestrictie, origincontrole en centrale foutafhandeling. De UI gebruikt dezelfde API-client en componentstijl. Geen nieuwe runtimeafhankelijkheden of betaalde providers zijn toegevoegd. Het project blijft lokaal zonder authenticatie; publiceer het niet als klantendienst voordat identiteit, security, dataverwerking en verkoopgereedheid passend zijn geregeld.
+
+## AI-gateway, los van business-uitvoering
+
+De [AI-gateway](ai-setup.md) is een apart, backend-only contract (`listModels/status/complete`) met OpenRouter en mockadapters. Live OpenRouter-prompts zijn een specifieke expliciete bevoegdheid voor openbare/synthetische conceptvoorbereiding; de algemene lokale module-uitvoerder krijgt hierdoor geen netwerk-, mail- of betaalrechten.
+
+`state.ai` bewaart taken, modelpogingen, rollen, beperkte contextgeheugenrecords, interne reviews en USD-verbruiksaggregaten, apart van echte EUR-geldstromen en surveyfixtures. Elke providerpoging wordt vóór verzending vastgelegd. Onzekere kosten of onverwachte charges blokkeren vervolgwerk; een herstart wist counters of noodstop niet bij MongoDB. Snapshot-/single-processbeperkingen blijven gelden.
+
+De eerste Sales-workflow ontvangt uitsluitend geselecteerde bewijs-ID's, een behoefte, classificatie en een expliciete prijshypothese. Er zijn geen modeltools of vrije agentloops. De uitvoer krijgt structuurcontrole en een hashgebonden interne eigenaarreview, geen autonome commerciële bevoegdheid. Contextgeheugen bestaat uit beperkte bronverwijzingen, hash en conceptuitkomst; er is geen onbegrensde gedeelde chat of automatische mailboxcontext.
+
+De negen rolrecords maken latere providers/toewijzingen uitbreidbaar, maar vertegenwoordigen nog geen negen implementeerde workflows. Lokale modellen kunnen later het providercontract invullen; er is nu geen lokale inferenceadapter of kwaliteitsbenchmark. Privacyclassificatie blijft een eigenaarverantwoordelijkheid met beperkte technische filters.

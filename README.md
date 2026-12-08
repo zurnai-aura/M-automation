@@ -2,7 +2,7 @@
 
 Private business infrastructure for the owner: an AI company operating system intended to research opportunities, acquire suitable customers, deliver paid work and manage revenue, costs and maintenance. The internal platform/dashboard is not a SaaS product offered to customers. Vue 3/Vite + Express + optional MongoDB remain the foundation; surveys are one small independent experiment.
 
-**Current status:** working local portfolio, manually recorded real EUR cash/time/evidence, deterministic business review and a bounded productfeed CSV audit. The original survey dashboard remains a clearly labeled mock demo. No real revenue or customers are seeded. No paid API, automatic prospect contact, live customer monitoring or external spending is enabled.
+**Current status:** working local portfolio, manually recorded real EUR cash/time/evidence, deterministic business review and a bounded productfeed CSV audit. The original survey dashboard remains a clearly labeled mock demo. No real revenue or customers are seeded. A backend OpenRouter gateway and an internal needs-to-pilot draft workflow are now available, with mock/free-only defaults, bounded requests, usage records and owner review. No paid AI, automatic prospect contact, live customer monitoring or external spending is enabled.
 
 Repository: [zurnai-aura/M-automation](https://github.com/zurnai-aura/M-automation).
 
@@ -31,6 +31,14 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173). The backend runs at [http:/
 
 **Default storage is in memory: all portfolio and demo changes disappear on backend restart. Use MongoDB plus exports before relying on real records.** Refreshing the browser preserves changes. All seven mock adapters start enabled, eight opportunities are available, and 30 days of sample history are provided. Repeated scans deliberately return the same fixture IDs to demonstrate duplicate detection.
 
+### AI setup
+
+Put your OpenRouter key only in the ignored root `.env`, on `OPENROUTER_API_KEY=`. Never overwrite an existing populated `.env` with the example. Restart the backend after changes. See [AI setup, actual verification and privacy limits](docs/ai-setup.md).
+
+Open **AI-beheer** to inspect gateway status, model pricing/capabilities, per-role assignments, usage, tightened limits, emergency stop and pending internal reviews. Default `AI_MODE=mock` consumes no inference. Live generation requires MongoDB and an explicitly free, capable model. Paid mode is blocked. A real free synthetic test succeeded at $0 with a one-test owner-approved privacy exception; ordinary app requests retain strict no-collection/ZDR and may have no eligible free endpoint. That exception does not authorize customer data or repeated tests.
+
+Only Sales currently implements an internal pilot draft. The other roles are assignment/configuration foundations. Approval reviews that exact internal draft; it sends no message, signs no contract, incurs no approved expense and delivers nothing to a customer.
+
 ### Try the portfolio
 
 The default page is **Inkomstenportfolio**. It starts with zero real income, four proposed experiments and zero approved local budgets. It contains no customer claims or fictional real-world activity.
@@ -57,14 +65,15 @@ All mock fixtures are already present initially, so a normal scan reports zero n
 
 ## Commands
 
-| Command              | Purpose                                                             |
-| -------------------- | ------------------------------------------------------------------- |
-| `npm run dev`        | Run Vue and the API with automatic reload                           |
-| `npm test`           | Run Node's domain and HTTP integration tests                        |
-| `npm run build`      | Create the optimized frontend in `apps/web/dist`                    |
-| `npm run test:mongo` | Optional real MongoDB persistence test; requires a running instance |
-| `npm run check`      | Run tests and the frontend build                                    |
-| `npm start`          | Run Express and serve the previously built frontend on port 3001    |
+| Command              | Purpose                                                                      |
+| -------------------- | ---------------------------------------------------------------------------- |
+| `npm run dev`        | Run Vue and the API with automatic reload                                    |
+| `npm test`           | Run Node's domain and HTTP integration tests                                 |
+| `npm run build`      | Create the optimized frontend in `apps/web/dist`                             |
+| `npm run test:mongo` | Optional real MongoDB persistence test; requires a running instance          |
+| `npm run ai:verify`  | Explicit one-request synthetic live test; separate MongoDB database required |
+| `npm run check`      | Run tests and the frontend build                                             |
+| `npm start`          | Run Express and serve the previously built frontend on port 3001             |
 
 For a single-server local build:
 
@@ -99,7 +108,7 @@ Restart the server. Scans begin after the first interval, run only in the API pr
 
 ### Configuration and secrets
 
-See [`.env.example`](.env.example). `DATA_MODE=mock` is the only supported survey-connector mode. It does not populate the separate real portfolio ledger. Keep `.env`, credentials and notification links out of Git. `.env.example` contains placeholders only. Never put API keys in `VITE_*` variables, because Vite exposes those to the browser. `OPENAI_API_KEY` is a reserved server-only placeholder and is unused in this milestone. AI usage and cost counters remain zero until an explicit, budget-limited integration is built.
+See [`.env.example`](.env.example). `DATA_MODE=mock` is the only supported survey-connector mode. It does not populate the separate real portfolio ledger. Keep `.env`, credentials and notification links out of Git. `.env.example` contains placeholders only. Never put API keys in `VITE_*` variables, because Vite exposes those to the browser. `OPENAI_API_KEY` remains an unused legacy placeholder. OpenRouter uses server-only `OPENROUTER_API_KEY`; its actual USD usage is kept separately from the legacy survey counters and EUR cash ledger. No AI credential enters frontend state.
 
 If you change `PORT`, also update the proxy target in `apps/web/vite.config.js`. `WEB_ORIGIN` controls the permitted local dev origin (both localhost and 127.0.0.1 aliases are accepted). Production-build requests to the configured API port are accepted as well.
 
@@ -117,6 +126,7 @@ apps/
     src/
       adapters/               Legacy survey contract/catalog/mock adapters
       modules/                Independent local module registry and feed-audit
+      ai/                     Provider adapters, model policy, bounded drafts and usage
       portfolio/              Generic experiments, financial math and business rules
       automation/             Shared local runner plus survey discovery/scheduler
       config/                 Validated server environment
@@ -178,4 +188,4 @@ This test creates and removes its own uniquely named disposable database. It ver
 
 ## Verification limits
 
-The baseline checks cover rate calculations, configuration boundaries, sample totals, idempotent bookkeeping, duplication, toggles, adapter failure isolation, overlapping scans, blocked live adapters and API validation. The optional MongoDB test requires a running instance and is separate from the default CI checks. There is no live platform, mailbox or OpenAI integration test because none of those integrations is implemented. No open-source license is selected for this private project yet.
+The baseline checks cover rate calculations, configuration boundaries, sample totals, idempotent bookkeeping, duplication, toggles, adapter failure isolation, overlapping scans, blocked live adapters and API validation. The optional MongoDB test requires a running instance and is separate from the default CI checks. There is no live survey-platform or mailbox integration. AI tests use simulated providers plus an explicitly authorized free synthetic verification; see the AI setup record for its privacy exception and limits. No open-source license is selected for this private project yet.
