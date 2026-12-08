@@ -1,0 +1,47 @@
+import mongoose from "mongoose";
+import { createSeed } from "../data/seed.js";
+import "../models/index.js";
+/** Both stores expose the same state and serialized mutation contract.
+ * MongoDB persists a single atomic snapshot (and keeps normalized model definitions
+ * available for the next migration). Single-process, single-user foundation.
+ */
+const snapshotSchema = new mongoose.Schema(
+  { _id: String, state: mongoose.Schema.Types.Mixed },
+  { versionKey: false },
+);
+const Snapshot = mongoose.model("WorkspaceSnapshot", snapshotSchema);
+export async function createStore(config) {
+  let state;
+  if (config.storage === "mongodb") {
+    await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 5000 });
+    const snapshot = await Snapshot.findById("demo-workspace").lean();
+    state = snapshot?.state;
+  }
+  state ||= await createSeed();
+  let queue = Promise.resolve();
+  return {
+    read: () => structuredClone(state),
+    // Commit memory only after persistence succeeds. Serialize mutations to avoid lost updates.
+    mutate(callback) {
+      const work = queue.then(async () => {
+        const next = structuredClone(state);
+        const result = await callback(next);
+        if (config.storage === "mongodb") {
+          await Snapshot.replaceOne(
+            { _id: "demo-workspace" },
+            { _id: "demo-workspace", state: next },
+            { upsert: true },
+          );
+        }
+        state = next;
+        return result;
+      });
+      queue = work.catch(() => {});
+      return work;
+    },
+    close: async () => {
+      await queue;
+      if (config.storage === "mongodb") await mongoose.disconnect();
+    },
+  };
+}
