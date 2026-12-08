@@ -1,14 +1,19 @@
 # Income Automation Hub
 
-A modular personal dashboard for finding and managing legitimate online income opportunities. The first milestone focuses on paid surveys, with **Vue 3 + Vite**, **Node.js + Express**, and initial **Mongoose models** for MongoDB.
+A modular workspace for discovering, validating and operating legitimate income experiments. Vue 3/Vite + Express + optional MongoDB remain the foundation. Surveys are one independent experiment alongside B2B services, data products and subscriptions.
 
-**Status: working local MVP, mock data only.** No platform accounts are connected. No surveys are answered or submitted. No OpenAI calls are made. Displayed earnings, rewards and EUR conversions are fictional examples, not promised income.
+**Current status:** working local portfolio, manually recorded real EUR cash/time/evidence, deterministic business review and a bounded productfeed CSV audit. The original survey dashboard remains a clearly labeled mock demo. No real revenue or customers are seeded. No paid API, automatic prospect contact, live customer monitoring or external spending is enabled.
 
 Repository: [zurnai-aura/M-automation](https://github.com/zurnai-aura/M-automation).
 
-## Revenue objective
+## Business direction
 
-The goal is verified income, not larger demo totals. The [critical income validation plan](docs/inkomstenstrategie.md) defines a bounded practical pilot, full time/cost measurement and explicit continue/stop criteria. This app has not demonstrated real earnings yet. The next product milestone is manual real-attempt/payment tracking, separated from mock data, followed by a verified cashout. Further integrations and AI depend on measured economic value.
+- [Research and ranking of 15 concrete income models](docs/marktonderzoek.md), with primary sources, contrary evidence and explicit assumptions.
+- [Portfolio roadmap and financial milestones](docs/roadmap.md): €10 received revenue, then €100/500/1,000/5,000+ monthly net profit as ambitions.
+- [Architecture and seven responsibilities](docs/architecture.md), including exact implemented limits.
+- [Codebase audit and reuse decisions](docs/codebase-audit.md).
+
+Current top hypotheses: a paid productfeed repair/audit pilot, a niche tender qualification briefing, and API-contract monitoring for integration agencies. None is validated by our own sales yet. The survey [pilot plan](docs/inkomstenstrategie.md) is scoped to surveys and does not block the wider project.
 
 ## Quick start
 
@@ -22,9 +27,21 @@ npm run dev
 
 Open [http://127.0.0.1:5173](http://127.0.0.1:5173). The backend runs at [http://127.0.0.1:3001/api/health](http://127.0.0.1:3001/api/health). The Vite proxy forwards `/api` requests; no browser-side secrets are needed. Start commands from the repository root. Stop both servers with Ctrl+C.
 
-Default storage is in memory. Refreshing the browser preserves changes; restarting the backend resets the demo. All seven mock adapters start enabled, eight opportunities are available, and 30 days of sample history are provided. Repeated scans deliberately return the same fixture IDs to demonstrate duplicate detection.
+**Default storage is in memory: all portfolio and demo changes disappear on backend restart. Use MongoDB plus exports before relying on real records.** Refreshing the browser preserves changes. All seven mock adapters start enabled, eight opportunities are available, and 30 days of sample history are provided. Repeated scans deliberately return the same fixture IDs to demonstrate duplicate detection.
 
-### Try the MVP
+### Try the portfolio
+
+The default page is **Inkomstenportfolio**. It starts with zero real income, four proposed experiments and zero approved local budgets. It contains no customer claims or fictional real-world activity.
+
+1. Load a synthetic CSV in the feed-audit panel, confirm local processing permission and run the bounded audit. Inspect row-level repair guidance and export the JSON report. This demonstrates execution, not customer value or income.
+2. Record an actual evidence signal and active time against one experiment. Signals never increase revenue.
+3. Set a local policy with a reason; this never authorizes or makes an external payment. Pause/stop blocks that experiment's module. Recorded overspend also blocks future runs without hiding historical costs.
+4. For genuine records, use MongoDB. Enter received money/expenses/refunds with a unique reference, source reference and status. Pending is excluded. No points or demo completions enter these totals. Do not enter fictional payments as real revenue.
+5. Export the portfolio as a local backup. API routes also support pending confirmation, exact correction reversals and adding independent experiments; the initial UI does not yet expose every correction/history workflow.
+
+Financial figures are operating cash contribution before personal taxes and own labour, excluding VAT, based on user records. Full reconciled net-profit accounting and bank verification are not implemented. Own-time planning value is a separate adjustable assumption (€15/hour initially).
+
+### Try the survey demo
 
 1. Review earnings, pending payments, available surveys, platform counts and estimated hourly earnings on Overview.
 2. Filter Opportunities by platform, duration, search or hourly target. Open a row to see its details.
@@ -65,7 +82,7 @@ STORAGE=mongodb
 MONGODB_URI=mongodb://127.0.0.1:27017/income_automation_hub
 ```
 
-Restart the backend. On first launch, the same demo data is used; after the first successful mutation, workspace changes persist across restarts. Connection failures stop startup rather than silently switching storage.
+Restart the backend. On first launch, sample survey data and an empty real portfolio are used; after the first successful mutation, workspace changes persist across restarts. Existing snapshots gain the separate portfolio without changing survey records. Connection failures stop startup rather than silently switching storage.
 
 The MVP stores the workspace as one atomic `WorkspaceSnapshot` document. This keeps completions and payments consistent on a standalone MongoDB instance without requiring a replica set. Initial normalized Mongoose models are included for `Opportunity`, `Payment`, `Platform`, `Activity`, `Settings` and `ApiUsage`; migration to their own collections is a roadmap item. Their declared indexes do **not** apply to snapshot arrays. Duplicate and payment invariants currently run in the serialized, single-process application store. This design is for one local user and one API process; it is not suitable for multiple workers. Activity history is capped at 200 events; survey/payment retention and snapshot-size limits must be implemented before long-running live use.
 
@@ -80,7 +97,7 @@ Restart the server. Scans begin after the first interval, run only in the API pr
 
 ### Configuration and secrets
 
-See [`.env.example`](.env.example). `DATA_MODE=mock` is the only supported mode. Keep `.env`, credentials and notification links out of Git. `.env.example` contains placeholders only. Never put API keys in `VITE_*` variables, because Vite exposes those to the browser. `OPENAI_API_KEY` is a reserved server-only placeholder and is unused in this milestone. AI usage and cost counters remain zero until an explicit, budget-limited integration is built.
+See [`.env.example`](.env.example). `DATA_MODE=mock` is the only supported survey-connector mode. It does not populate the separate real portfolio ledger. Keep `.env`, credentials and notification links out of Git. `.env.example` contains placeholders only. Never put API keys in `VITE_*` variables, because Vite exposes those to the browser. `OPENAI_API_KEY` is a reserved server-only placeholder and is unused in this milestone. AI usage and cost counters remain zero until an explicit, budget-limited integration is built.
 
 If you change `PORT`, also update the proxy target in `apps/web/vite.config.js`. `WEB_ORIGIN` controls the permitted local dev origin (both localhost and 127.0.0.1 aliases are accepted). Production-build requests to the configured API port are accepted as well.
 
@@ -96,8 +113,10 @@ apps/
       style.css               Responsive dashboard styles
   api/
     src/
-      adapters/               Platform contract, research catalog, mock adapters
-      automation/             Discovery engine, duplicate detection, scheduler
+      adapters/               Legacy survey contract/catalog/mock adapters
+      modules/                Independent local module registry and feed-audit
+      portfolio/              Generic experiments, financial math and business rules
+      automation/             Shared local runner plus survey discovery/scheduler
       config/                 Validated server environment
       data/                   Fictional fixtures
       db/                     Serialized memory / MongoDB snapshot store
@@ -147,7 +166,7 @@ Do not force-push over existing remote work. If GitHub returns `Repository not f
 
 ## Verification
 
-The foundation has been checked with the Node domain/HTTP suite, a production frontend build, browser workflows (scan, completion, payment receipt, settings, filters and mobile navigation), and an isolated local MongoDB persistence test. Run the MongoDB check separately against a running instance:
+The foundation is checked with the Node domain/HTTP suite, a production frontend build, browser workflows (scan, completion, payment receipt, settings, filters and mobile navigation), and an isolated local MongoDB persistence test. Run the MongoDB check separately against a running instance:
 
 ```sh
 MONGODB_TEST_URI=mongodb://127.0.0.1:27017 npm run test:mongo

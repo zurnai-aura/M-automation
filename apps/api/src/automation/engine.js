@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { createAdapters } from "../adapters/mock.js";
 import { HttpError } from "../middleware/errors.js";
 import { Opportunity } from "../models/index.js";
+import { evaluateExperiment } from "../portfolio/analytics.js";
 export function addActivity(state, level, module, message, now = new Date()) {
   state.activities.unshift({
     id: randomUUID(),
@@ -28,6 +29,22 @@ export function createEngine(store, adapters = createAdapters()) {
       running = true;
       try {
         return await store.mutate(async (state) => {
+          const portfolio = state.portfolio;
+          const surveyExperiment = portfolio?.experiments.find(
+            (e) => e.id === "survey-pilot",
+          );
+          if (
+            portfolio?.moduleSettings["survey-discovery"] === false ||
+            (surveyExperiment &&
+              (["paused", "stopped"].includes(surveyExperiment.stage) ||
+                evaluateExperiment(portfolio, surveyExperiment)
+                  .recommendation === "pause"))
+          ) {
+            throw new HttpError(
+              409,
+              "Survey experiment paused, stopped, disabled or over budget",
+            );
+          }
           if (!state.settings.modules.discovery)
             throw new HttpError(
               409,

@@ -23,3 +23,28 @@ Error format:
 `GET /workspace` includes `summary` with received and pending cents, available survey count, enabled mock platform count, completed count, time-weighted estimated hourly cents and the ordered available opportunities. `meta` identifies mock mode, persistence and scheduler state. It contains no secrets or credential-presence indicators.
 
 There are no routes for platform login, email access, generated responses, survey submission or paid AI calls.
+
+## Portfolio en onafhankelijke modules
+
+Deze routes staan los van de survey-demo. Bedragen zijn handmatig geregistreerde EUR-cashbedragen exclusief btw. `confirmed` is gebruikersbevestiging, geen bankverificatie. Memoryopslag is tijdelijk; gebruik MongoDB voor echte administratie.
+
+| Method | Path                            | Purpose / body                                                                                                                                 |
+| ------ | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/portfolio`                    | Experimenten, leeg startend echt grootboek, tijd, signalen, beslissingen, runs, analyse en opslagmetadata                                      |
+| POST   | `/experiments`                  | Nieuwe hypothese: `name`, `hypothesis`, `nextStep`, `reviewAfterDays` (1–90); nul budget, geen automatische module                             |
+| PATCH  | `/experiments/:id`              | `stage` (proposed/validating/paused/stopped), `budgetCents`, `hourlyValueCents`; `reason` vereist. Budget geeft geen betaalbevoegdheid.        |
+| POST   | `/experiments/:id/evidence`     | `kind` (market-signal/interview/pilot-request), `note`, optionele `sourceUrl`; geen omzetbewijs                                                |
+| POST   | `/experiments/:id/time`         | `minutes`, `category`, unieke `reference`, `occurredAt`                                                                                        |
+| POST   | `/ledger`                       | `experimentId`, `kind`, `status`, `amountCents`, `currency: EUR`, unieke `reference`, `evidenceRef`, optionele `counterpartyRef`, `occurredAt` |
+| POST   | `/ledger/:id/confirm`           | Bevestig pending: `evidenceRef`, daadwerkelijke cashdatum `occurredAt`                                                                         |
+| POST   | `/ledger/:id/reverse`           | Volledige correctie van één confirmed-post: unieke `reference`, `evidenceRef`, `occurredAt`                                                    |
+| PATCH  | `/modules/:id`                  | `enabled` boolean; onafhankelijke uitvoeringstoggle                                                                                            |
+| POST   | `/modules/feed-audit/run`       | `csv` (≤12 KB/200 rijen), `consent: true`; antwoord `{runId,result}` met beperkt auditrapport                                                  |
+| POST   | `/modules/portfolio-review/run` | `{}`; deterministische analyse, geen externe actie of fasewijziging                                                                            |
+| POST   | `/modules/survey-discovery/run` | `{}`; wrapper rond de behouden mocksurveyengine                                                                                                |
+
+Ledger kinds: `revenue`, `expense`, `refund`, `expense_refund`; `reversal` wordt alleen door de correctieroute gemaakt. Status pending/confirmed. Positieve integer cents, maximaal €1.000.000 per post; expliciete EUR-only grens. Globale transactiereferentie voorkomt dubbele registratie. Geen historie wissen of dezelfde post tweemaal omkeren. API ondersteunt historische datums; de eerste UI-invoer registreert nu. Historische overspend blijft boekbaar en blokkeert toekomstige gekoppelde runs totdat de beleidsgrens passend is beoordeeld.
+
+Tijdcategorieën: discovery, sales, delivery, development, support, survey, admin. Maximaal 1.440 minuten per post; unieke referentie per experiment. `occurredAt` mag niet in de toekomst liggen. Source URLs worden alleen opgeslagen en nooit opgehaald. Geen raw CSV, klantgegevens of secrets in runlogs. Een mislukt moduleproces maakt een failed-runrecord.
+
+De lokale uitvoerder weigert betaalde of externe descriptors (403), disabled/stopped/paused/over-budget uitvoering (409) en meer dan 60 modulestarts per uur (429). Er is nog geen extern approval-/spendendpoint. De oude `/automation/run` en surveyscheduler respecteren de gekoppelde surveybeleidgrens eveneens.

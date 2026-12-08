@@ -1,4 +1,6 @@
-# Van werkende demo naar aantoonbare inkomsten
+# Enquête-experiment: van demo naar aantoonbare bijverdiensten
+
+**Scopewijziging 8 december 2026:** dit plan geldt uitsluitend voor de enquêteproef. Het overkoepelende portfolio volgt de [bredere roadmap](roadmap.md) en [15-modellenvergelijking](marktonderzoek.md). Onderzoek en validatie van andere modellen zijn niet afhankelijk van surveyresultaten; de onderstaande survey-prioritering is geen algemene productvolgorde meer.
 
 Bijgewerkt: 8 december 2026. Dit is het uitvoeringsplan voor inkomstenvalidatie, geen voorspelling van opbrengsten. Bedragen en drempels hieronder zijn expliciete rekenvoorbeelden of voorgestelde beslisregels. Er is nog geen echte opbrengst in deze applicatie gemeten.
 

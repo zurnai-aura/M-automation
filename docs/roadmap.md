@@ -1,66 +1,73 @@
-# Incremental roadmap
+# Roadmap — Income Automation Hub als inkomstenportfolio
 
-## Revenue validation takes priority
+Visie bijgesteld op 8 december 2026: een grotendeels autonoom systeem dat legitieme kansen ontdekt, valideert, uitvoert, financieel beoordeelt en begrensd opschaalt of stopt. Enquêtes zijn één onafhankelijk experiment, geen architectuurkern en geen voorwaarde voor ander onderzoek.
 
-The next objective is a verified real payment with complete active-time and cost records, not more demo features. Follow the [critical income validation plan](inkomstenstrategie.md): a bounded 14-day pilot, one accessible platform first, separate demo/real data, and explicit continue/stop criteria. The initial proposed €8/hour operating-return threshold is a decision assumption before personal taxes, not an earnings forecast. No paid AI or new hosting spend is needed for the pilot.
+Zie [marktvergelijking van 15 concrete modellen](marktonderzoek.md), [de drie goedkope proeven](marktonderzoek.md#drie-experimentkaarten), [architectuur](architecture.md) en [code-audit](codebase-audit.md). Het eerdere [enquêteplan](inkomstenstrategie.md) geldt uitsluitend voor die afzonderlijke proef.
 
-A live integration is justified only after both permission and economic value are established. Study rates alone exclude search/screenout/admin time and do not establish available work volume. Later milestones below are conditional on evidence; they are not a commitment to implement all seven platforms.
+## Beslisprincipes
 
-## Milestone 1 — Local foundation (implemented)
+- Hypothese, extern marktsignaal, eigen interview, koopintentie en ontvangen geld blijven verschillende bewijsniveaus.
+- Geen omzet uit testdata, API-aanbod, punten of pending. Werkelijke kosten verdwijnen niet door een budgetblokkade.
+- Een euro ontvangen is geen euro winst. Volg cash, refunds, volledige operationele kosten en eigen tijd apart.
+- Automatische levering is pas waardevol bij herhaalbare acquisitie en voldoende marge. Meten vóór extra infrastructuur.
+- Menselijke goedkeuring voor klantcontact, uitgaven, contracten, publicaties, gevoelige data en belangrijke externe besluiten. Goedkeuring bindt aan scope, budget, ontvanger, vervaldatum en intrekbaarheid; een generieke toggle is geen volmacht.
+- Ontdekking/onderzoek voor andere modellen loopt onafhankelijk van de enquêteproef. Stopcriteria gelden per experiment, niet voor het hele portfolio.
 
-- Vue 3/Vite dashboard with overview, opportunities, history, platform management, automations and settings.
-- Express API, reusable mock adapters and discovery engine.
-- Ranking, duplicate detection, manual completion/payment bookkeeping and recent activity.
-- Independent module/platform toggles and opt-in scheduled mock scans.
-- Memory storage, optional atomic MongoDB snapshot persistence and initial normalized database models.
-- Official-source integration feasibility notes, test suite and CI workflow.
+## Fase 1 — Herbruikbare basis en eerste zakelijke proef (nu)
 
-A local isolated MongoDB test verifies reconnection persistence and rejected-mutation rollback. Link and push to the private GitHub remote once authenticated access is available.
+**Behouden:** Vue/Vite, Express, centrale fouten, lokale beveiligingsgrenzen, memory/MongoDB-opslag, surveyadapters en bijbehorende tests.
 
-## Milestone 2 — Real records and first verified payment
+**Deze wijziging implementeert:**
 
-- Extend MongoDB integration coverage to interrupted writes, snapshot migration and database availability failures.
-- Move snapshots into owner-scoped normalized collections; enforce indexes and atomic accounting transitions.
-- Prioritize manual entry of real attempts, actual time, search/screenout/admin time and native rewards in an empty real workspace, kept separate from fixtures.
-- Separate pending, approved, rejected and paid rewards; reconcile grouped cashouts without counting reward and cashout twice. Track fees and distinguish cash from points/gift cards.
-- Execute the bounded pilot before extending discovery or adding paid services.
-- Track native currency/points and optional explicit conversion rates; never silently treat points as EUR.
-- Add corrections, payment reconciliation, export/deletion and retention controls.
-- Define authentication and backup requirements before any remote hosting.
+- Apart inkomstenportfolio met drie zakelijke hypotheses en de enquêteproef, zonder fictieve omzet of klanten.
+- Generieke experimentregistratie; nieuwe hypothese aanmaken kan via API, zonder surveyplatform.
+- Handmatige echte EUR-cashregistratie: revenue, expense, refund, expense refund, pending/confirmed, unieke referenties en correctie-tegenboekingen. Geen bankconnector of automatische bewijsverificatie.
+- Actieve tijd, bron-/interviewsignalen, lokale budgetten, beslisredenen en reviewtermijn per experiment.
+- Gedeelde lokale module-uitvoerder: discovery-wrapper voor de bestaande mocksurveys, portfolio-review en eerste productfeed-audit. Onafhankelijke module-aan/uit, runlog, limiet en overlapblokkade.
+- Stop/paused- en overspendblokkade voor gekoppelde runs. Suggesties voor review/stop/schaal; geen autonome uitgaven of schaalacties.
+- Lokale CSV-audit met begrensde parsing, foutcodes, herstelregels en downloadbaar JSON-rapport; geen websites benaderen of productdata wijzigen.
+- Oude snapshots krijgen een leeg portfolio erbij; bestaande surveyrecords blijven behouden. MongoDB bewaart dit nog als één atomair snapshot, niet als schaalbare multi-tenant administratie.
 
-Acceptance: real attempt/payment records survive restarts; duplicates and grouped payouts cannot double-count; demo records cannot enter real totals; an actual cashout is reconciled to its attempts and all active time. Report realized operating cash return before personal taxes, sample size, available work and uncertainty before deciding whether to continue.
+**Acceptatie:** bestaande surveytests slagen; nieuwe tests bewaken nulstart, kasberekening, pending, refunds/correcties, dubbele records, budgetblokkade zonder verborgen verlies, CSV-fouten en stop-/modulegrenzen. Browserflow maakt een echt berekend voorbeeldrapport zonder klant- of omzetclaim.
 
-## Milestone 3 — First permitted discovery integration
+## Fase 2 — Drie goedkope validatietrajecten naast elkaar
 
-- First pass the pilot's economic decision gate; otherwise pause integration work.
-- Recheck actual regional terms and written entitlements for one platform.
-- Prototype with consented, redacted email fixtures before mailbox access.
-- Choose the smallest mailbox scope, sender allowlist and validated link domains; store no raw emails by default.
-- Parse reward and duration conservatively, preserve unknowns, deduplicate invitations and handle expiry.
-- Add backoff, per-source limits, cursor/checkpoint state and revoke/disconnect controls.
+1. Productfeed-herstelpilot: eerste leverbare beperkte dienst, maximaal acht volgende bouwuren.
+2. Niche-tenderbriefing: officiële data en twintig gelabelde matches, nog geen algemene notificatie-SaaS.
+3. API-contractbewaking: incidentbewijs op fixtures en passende bureaus, geen live gateway.
 
-Acceptance: authorized invitation metadata reaches the dashboard with a source and timestamp; no platform survey is answered, submitted or scraped.
+Onderzoek kan parallel, grote bouwinspanningen niet. Extern pilotbudget start op €0; uitgaven en concrete benadering pas na menselijk akkoord. Gesprekken en betaalverzoeken hebben een goedgekeurde tekst/ontvanger/scope. De actuele vergelijking bepaalt welk experiment wordt gepauzeerd als er geen betalingsbewijs volgt. Enquêtes blijven een begrensde persoonlijke proef met de eigen stopregels.
 
-## Milestone 4 — Useful notifications and operations
+**Eerste financiële mijlpaal:** €10 werkelijk ontvangen voor een eerlijk geleverde dienst/product. Zonder betaalwijze/facturatiegereedheid en koper geen autonome “verkoop” simuleren.
 
-- Add an optional notification delivery channel, quiet hours, minimum-rate alerts and duplicate suppression.
-- Introduce persistent jobs only when uptime/retry requirements justify them.
-- Add failure recovery, structured redacted logs and integration health indicators.
-- Verify cost/hosting choices against free-tier limits before deployment.
+## Fase 3 — Van betalingen naar betrouwbare €100 nettowinst/maand
 
-Acceptance: one qualifying new opportunity creates one notification, failures recover safely, and limits remain enforced across restarts.
+- Volledige administratie: transactiedata invoeren/bewerken via UI, pending bevestigen, refunds/fees koppelen, correcties en reconciliation/export. De API ondersteunt de eerste bevestiging/tegenboeking al; UI en bankimport volgen.
+- Normaliseren naar owner-scoped MongoDB-collecties, migraties, unieke indexes en atomische transacties. Backups/herstel testen vóór langdurige echte administratie.
+- Contractscope, dataretentie, authenticatie en audittrail vóór externe hosting of klantdata. Geheimen versleutelen en tenantisolatie vóór live connectors.
+- Kosten van acquisitie, ontwikkeling, support en onderhoud registreren; kaswinst als tussentijdse proxy onderscheiden van volledige nettowinst.
+- Eén verkoopkanaal en een tweede betaalperiode testen; eenmalige pilots niet als MRR tellen.
 
-## Milestone 5 — Optional budget-limited AI
+**Doorgaan:** volledige maandreconciliatie, positieve bijdrage, beheersbare menselijke last en herhaalvraag. **Stop/versmal:** geen betaalde pilot na de vooraf gekozen gesprekken, gratis alternatief lost het probleem afdoende op, of support vernietigt de marge.
 
-- Use deterministic parsing/ranking first; add AI only for a demonstrated metadata extraction need.
-- Reserve a small explicit budget before calls, enforce request/token limits, and record actual usage and pricing.
-- Keep the feature off by default, redact personal data and allow independent disabling.
-- Never generate personal survey answers or automate prohibited submissions.
+## Fase 4 — €500 → €1.000 nettowinst/maand en begrensde autonomie
 
-Acceptance: calls stop at the configured budget; usage/cost reconcile with provider data; the dashboard works with AI disabled.
+- Alleen het winnende patroon productiseren: officiële databron, queues, idempotency, retries/backoff, dead-letter, source timestamps en uitvoerings-/kostenreservering.
+- Opportunity Discovery Engine verzamelt toegestane openbare signalen; Business Validation Engine vergelijkt hypotheses met echte conversie-/margegegevens. Nieuwe signalen leiden eerst tot een voorstel.
+- Approval workflow met concrete actie, euro-/tokenlimiet, rate limit, ontvanger/doel, vervaldatum en intrekking; controles direct vóór uitvoering.
+- Centrale Cost Management met shared overhead én per-module marginale kosten; vooraf budget reserveren, daarna werkelijk verbruik afrekenen. Geen dubbele toewijzing.
+- Outcome-monitoring, incidenten, kill switch en veilige rollback. Geen nieuwe klanten onboarden boven capaciteit.
 
-## Milestone 6 — Additional legitimate income modules
+**Acceptatie:** minstens drie cohorten/maanden met betaalde retentie en positieve volledige marge; bekende supportminuten, acquisitiekosten en terugverdientijd. Autonomiepercentage meet aantallen probleemloos geleverde runs én menselijke minuten over de hele keten, niet alleen automatische taakuitvoer.
 
-- Evaluate each source's official integration and participation rules independently.
-- Reuse adapter, scheduling, normalization, accounting and activity interfaces.
-- Add one module at a time with fixtures, permission notes and acceptance tests.
+## Fase 5 — €5.000+/maand en verdere groei
+
+Geen softwarematige omzetlimiet; wel technische, markt- en bevoegdheidsgrenzen. Schaal succesvolle modules met capaciteit/quotas/queues per tenant, gemeten kostencurves en distributie. Diversifieer pas na bewezen herhaalbare verkoop van de eerste module; een tweede stroom vermindert afhankelijkheid maar verdubbelt mogelijk supportcomplexiteit.
+
+Voeg dynamische portfolio-budgetten, cohortanalyse, churn, kanaalconcentratie en automatische pauze van overtredende taken toe. Budgetverhoging, nieuw kanaal, prijswijzigingen en belangrijke externe acties blijven expliciete menselijke beslissingen totdat afgebakende bevoegdheden anders zijn goedgekeurd.
+
+**Geen toegangspoort op surveyomzet:** surveyresultaten kunnen nul zijn terwijl een B2B-proef doorgaat. Een tegenvallend model wordt gestopt; de gedeelde infrastructuur en relevante leerresultaten blijven behouden.
+
+## Wat niet als werkend wordt voorgesteld
+
+Nog niet geïmplementeerd: autonome web-discovery, klantwerving, facturatie/checkout, bankverificatie, live TED-/API-monitorconnectors, betaalde AI-kostenmeter, volwaardige nettowinstboekhouding, distributed jobs of risicovolle actiegoedkeuring. De huidige uitvoerder weigert betaalde/externe modules volledig. De financiële ambities zijn doelen, geen voorspellingen of reeds verdiende bedragen.

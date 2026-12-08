@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { portfolioRouter } from "./portfolio.js";
 import { HttpError } from "../middleware/errors.js";
 import { summarize, isAvailable } from "../services/opportunities.js";
 import { addActivity } from "../automation/engine.js";
@@ -13,11 +14,12 @@ function onlyKeys(body, keys) {
 }
 export function apiRouter(store, engine, config) {
   const router = Router();
+  router.use(portfolioRouter(store, engine, config));
   router.get("/health", (req, res) =>
     res.json({ status: "ok", mode: "mock", storage: config.storage }),
   );
   router.get("/workspace", (req, res) => {
-    const state = store.read();
+    const { portfolio, ...state } = store.read();
     res.json({
       ...state,
       summary: summarize(state),

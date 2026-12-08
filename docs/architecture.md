@@ -1,43 +1,66 @@
-# Architecture
+# Modulaire inkomstenarchitectuur
 
-The repository is an npm-workspace monorepo. Vue renders the single-user workspace and calls Express through a same-origin `/api` proxy. Express owns configuration, validation, the automation engine and the state store. No credentials enter frontend state.
-
-## Flow
+Bijgewerkt 8 december 2026. De bestaande Vue/Vite + Express + MongoDB-basis blijft werken. Nieuwe businessmodules hangen niet af van surveyvelden of surveyresultaten.
 
 ```text
-Vue dashboard → Express routes → serialized state store → memory or MongoDB snapshot
-                        ↓
-                automation engine → adapter registry → mock metadata
-                        ↓
-              deduplication / activity log / optional in-app notification
+Vue: Inkomstenportfolio                          Vue: Survey demo
+  ├─ experimenten / bewijs / lokale beleidsregels   └─ bestaande mockviews
+  ├─ financieel grootboek / tijd
+  └─ productfeed-auditrapport
+                ↓ Express / centrale validatie en fouten
+     Business Validation + Risk Policy → gedeelde lokale module-uitvoerder
+                ↓                          ├─ feed-audit
+      gedeelde snapshotstore               ├─ portfolio-review
+      ├─ portfolio (echte handmatige data)  └─ survey-discovery → oude surveyengine
+      └─ surveys (fictieve demodata)
 ```
 
-## Adapter contract
+## Zeven onderscheiden verantwoordelijkheden
 
-`PlatformAdapter` defines a discovery-only boundary. `discover()` is asynchronous and returns normalized metadata: a platform-scoped stable external ID, globally unique internal ID, title, integer reward cents, currency, positive duration minutes, source, status, timestamps and a platform URL. It has no answer-generation or submission method. All registered adapters currently have `mode: mock`. The engine rejects any other mode before discovery is called.
+| Verantwoordelijkheid         | Domein en contract                                                          | Nu aanwezig                                                                                                 | Volgende grens                                                                                                              |
+| ---------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Opportunity Discovery Engine | Kansen plus bron, tijdstip, rechten, doelgroep en bewijsniveau opleveren    | Handmatige evidence-route, researchrapporten en hypotheseregister; surveys alleen mock-discovery            | Officiële bronadapters zoals TED, checkpoints/licentie en signal-deduplicatie. Geen automatische webzoeker nu.              |
+| Business Validation Engine   | Hypothese, proef, termijn, betaalbewijs en unit economics vergelijken       | Pure `evaluateExperiment`/`portfolioSummary`; reviewtermijn, overspend en conservatieve schaalreview        | Conversiefunnel, retentie/cohorten, volledigheidscontrole en portfolio-besluitprotocol. Geen voorspellende kanspercentages. |
+| Automation Engine            | Geregistreerde module met afgebakende input uitvoeren, monitoren, begrenzen | Generieke module registry/runner, toggles, overlapblokkade, 60 starts/uur, metadata-runlog en surveywrapper | Durable jobs, idempotency per side effect, retry/backoff, token-/kostenreservering.                                         |
+| Revenue Management           | Ontvangen bedragen, pending, refunds en bewijsreferenties                   | Apart handmatig EUR-cashgrootboek, unieke transactiereferenties, pendingbevestiging, append-only correcties | Providerwebhooks, ondertekende events, payoutreconciliatie en factuurkoppeling zonder dubbeltelling.                        |
+| Cost Management              | Werkelijke kosten, refunds en geplande kostenbevoegdheid                    | Expenses/expense refunds, experimentbudget, historische overspend zichtbaar, tijdswaardering apart          | Gedeelde overhead, per-task reserveringen en werkelijk API-/tokenverbruik. Nul betaalde calls nu.                           |
+| Performance Analytics        | Maand/cumulatief, actieve tijd, kasbijdrage en economische bijdrage         | Brussels-kalendermaand, operationele kasbijdrage, tijdswaardering, ambitie-indicatoren                      | Volledige nettowinst, MRR/churn/CAC/LTV/retentie/capaciteit alleen op passende echte data.                                  |
+| Risk Management              | Rechten, dataclassificatie, scopes, budget, approvals en kill switch        | Alleen geregistreerde local/zero-provider-cost modules; stop/paused/overspend; CSV-consent en runlogs       | Actiespecifieke approval-tokens met vervaldatum en intrekking, secrets/tenantisolatie, externe scopes/SSRF.                 |
 
-`MockPlatformAdapter` reuses one implementation with platform-specific fixtures; the seven catalog entries contain branding, the candidate integration route and official research sources. Add future approved adapter implementations in `adapters/`, then register them explicitly. Do not enable live mode by merely changing an environment variable or platform setting.
+Deze scheiding is bewust klein: enkele services en modulecontracten, geen zeven microservices. Regels zijn deterministisch en worden getest. Een toekomstige AI kan voorstellen doen, maar mag geen vraagbewijs, klantuitkomst, boeking of toestemming verzinnen.
 
-## Money and ranking
+## Modulecontract en autonomie
 
-Amounts are integer cents. This demo accepts EUR only, with fictional cash equivalents even for platforms that use points in reality. `rewardCents × 60 / durationMinutes` gives the estimated hourly rate, rounded to cents. Invalid rates are unknown and sort last. The overall available-survey estimate uses total reward divided by total duration, not a mean of hourly rates. Ranking is optional; duplicate detection is always an invariant. Expected disqualification, tax, availability and platform payout thresholds are not modeled.
+Een module bevat `id`, naam, optioneel `experimentId`, `execution`, `estimatedCostCents` en `run({ input, store })`. De server registreert uitsluitend vertrouwde implementaties; de browser kan geen eigen JavaScript of descriptor injecteren. De runner weigert elke descriptor die niet `local` én nul geschatte providerkosten heeft. Dit is een beleidscontrole op bekende code, geen OS-sandbox voor willekeurige plugins.
 
-Received earnings sum paid payments; pending earnings sum pending payments. Marking a survey complete atomically records one pending payment. Repeated completions or payment receipts return 409 and do not change totals. The chart groups received payments by local calendar day. Existing discovered opportunities remain visible when an adapter is paused; expiry controls availability separately.
+Vóór een run: bestaande module, geen overlap, globale uurquota, module ingeschakeld, experiment niet paused/stopped en geen geregistreerde overspend. Daarna alleen uitvoeringsmetadata opslaan. CSV-inhoud en productwaarden gaan niet naar het runlog. Fouten krijgen een failed-record; geen ruwe foutpayload of credentials. De oorspronkelijke surveyroute en scheduler respecteren eveneens de portfolio-disable/stop/budgetgrens.
 
-## Persistence and consistency
+Risicovolle of betaalde taken worden in deze release niet automatisch goedgekeurd: ze zijn volledig geblokkeerd. Een budget in het formulier wijzigt alleen de lokale beleidsregel, verplaatst geen geld en verleent geen externe bevoegdheid. Toekomstige approvals moeten concreet actie, data, ontvanger, kostenmaximum, frequentie, duur en intrekking vastleggen, inclusief controle direct vóór de side effect.
 
-The memory store is the default and is reset on API restart. MongoDB optionally persists an atomic workspace snapshot. Each mutation copies the previous state, executes inside one promise queue, persists successfully, then publishes the new in-memory state. A failed operation does not commit its copy. This prevents lost updates and completion/payment splits in one process. It is not a distributed lock.
+Stop-/schaalsuggesties wijzigen de bedrijfsfase niet automatisch. Een lokale read-only run die al begonnen is, kan nog afronden; er is nog geen preëmptieve jobannulering. Door kostenbevoegdheid te beperken tot nul wordt geen betaalde racecondition als opgelost voorgesteld.
 
-The initial normalized Mongoose models declare validation and intended unique indexes for opportunities and payments. They are initial migration targets, not the snapshot storage format. Before multi-user/live use, migrate to normalized collections, introduce owner scoping and use transactional updates on a replica set. Migrate existing snapshots explicitly instead of automatically discarding user data.
+## Twee gescheiden geldwerelden
 
-## Scheduling, failures and limits
+De oude `opportunities`/`payments` blijven sample-surveyrecords. Het echte portfolio onder `state.portfolio` start met een leeg `entries`-array. Surveyvoltooiingen boeken nooit omzet naar het portfolio. `/workspace` retourneert alleen de surveywereld; `/portfolio` de zakelijke wereld.
 
-The opt-in process-local scheduler runs at a configurable interval. The engine prevents overlap and limits mock scans to 60 per rolling hour. Disabled discovery skips execution; disabled platforms are not queried. Adapter failures become activity entries while the next adapter continues. In-app notifications are activity entries emitted only for new opportunities. Logs retain 200 events. Jobs have no durable queue, replay, distributed lock or retry backoff yet.
+Echte bedragen zijn expliciet **EUR cash exclusief btw**, handmatig geregistreerd. Geen impliciete conversie van punten, vouchers, GBP of USD. `confirmed` betekent door de lokale gebruiker bevestigd met een bewijsreferentie, niet door bank/provider geverifieerd. Voer een factuur of een payout slechts één keer als cash in; koppelen/reconcilieren komt later. Pending telt niet als kasopbrengst.
 
-The API uses a local process-wide 180-request/minute limit, loopback host validation, same-origin write checks, JSON-only mutation bodies, bounded body size and explicit accepted fields. Errors have a stable JSON shape and a generated request ID. Internal errors return a generic message, and server logs omit raw request bodies and credentials. This is a local unauthenticated application; these controls do not replace authentication for deployment.
+Omzet = confirmed revenue − refunds; kosten = confirmed expenses − expense refunds; operationele kasbijdrage = omzet − kosten. Tegenboeking keert één bevestigde oorspronkelijke post volledig om; geen wissen van historie, geen tweede reversal en geen reversal van een reversal. Pending bevestigen zet de ontvangstdatum op de werkelijk aangeleverde datum. API-input wordt begrensd en transactiereferenties zijn globaal uniek om retries niet dubbel te boeken. Gebruik pseudonieme klantcodes, geen volledige bankafschriften in de app of Git.
 
-## AI and future income modules
+Actieve tijd heeft een eigen referentie en werksoort. Planningwaarde van eigen tijd is initieel **€15/uur als expliciete aanname**, aanpasbaar per experiment; geen werkelijk betaald loon of bankkosten. Economische bijdrage trekt die tijdswaarde af. Nettowinst na complete bedrijfs-/belastingadministratie is nog niet geïmplementeerd; de UI noemt operationele kasbijdrage als tussentijdse proxy. Doelen zijn €10 omzet en €100/500/1.000/5.000+ maandelijkse nettowinst, geen successimulatie.
 
-No OpenAI dependency or request exists in this phase. `ApiUsage` provides the initial accounting shape; current call and cost counters are zero, not a working paid-provider meter. A future module must reserve/check budget before each call, apply timeouts and provider limits, record actual token use and pricing, and avoid sending personal survey answers or mailbox content by default.
+## Opslag en migratie
 
-Add other legitimate income modules behind a separate adapter/normalization layer and the shared engine. Keep module eligibility, permissions and user actions explicit. Extend the shared opportunity type and UI only when a new source needs them; do not couple the engine to survey-specific navigation.
+Memory is een tijdelijke ontwikkeloptie; de UI waarschuwt dat alle records bij API-herstart verdwijnen. Gebruik MongoDB en exports voor echte administratie. `createStore` voegt bij een oud snapshot een afzonderlijk leeg portfolio toe zonder bestaande records te herschrijven. Bij de eerstvolgende succesvolle mutatie wordt het mee opgeslagen.
+
+De serialized snapshotstore bewaart gewijzigde state atomair op één document. Mislukte callbacks committen niets; memory wijzigt pas na succesvolle persist. Dit voorkomt dubbele lokale updates in één proces. Het is geen multi-worker locking en geen multi-tenant administratie. Normaliseer naar afzonderlijke experiment/evidence/ledger/time/job/approval-collecties met owner-scoped indexes en transacties vóór langdurige of externe schaal. Run-/beslislogs hebben een limiet; businessrecords groeien nog en zijn onderworpen aan MongoDB-documentgrootte. Geen onbeperkte productie-ingest op deze basis.
+
+## Eerste leverbare zakelijke module
+
+`feed-audit` verwerkt een expliciet aangeleverde CSV met maximaal 12 KB en 200 productrijen. Het conventionele basisprofiel controleert id/titel/link/image_link/price/availability, lege waarden, unieke IDs, enkele lengtes en syntax. Het downloadbare JSON bevat regel, veld, code en hersteltekst.
+
+Het profiel omvat niet alle vereisten van Google, alternatieve structured titles, GTINs/varianten, productcategorieën, landregels, rechtsgeldigheid, prestaties of websitebereikbaarheid. Er is geen netwerkfetch. Zie [Google-productspecificatie](https://support.google.com/merchants/answer/7052112?hl=en) voor de bredere bronregels. De klant krijgt geen certificaat of commerciële verbeteringsgarantie; een menselijke reviewer controleert interpretatie vóór betaalde levering.
+
+## Hergebruik en operationele grenzen
+
+Express behoudt request-IDs, JSON/bodylimieten, loopback-hostrestrictie, origincontrole en centrale foutafhandeling. De UI gebruikt dezelfde API-client en componentstijl. Geen nieuwe runtimeafhankelijkheden of betaalde providers zijn toegevoegd. Het project blijft lokaal zonder authenticatie; publiceer het niet als klantendienst voordat identiteit, security, dataverwerking en verkoopgereedheid passend zijn geregeld.

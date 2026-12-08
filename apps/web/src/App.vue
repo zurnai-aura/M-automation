@@ -1,12 +1,14 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import Icon from "./components/Icon.vue";
+import PortfolioView from "./components/PortfolioView.vue";
 import PlatformMark from "./components/PlatformMark.vue";
 import EarningsChart from "./components/EarningsChart.vue";
 import OpportunityTable from "./components/OpportunityTable.vue";
 import { request } from "./api.js";
 const nav = [
-  { id: "overview", name: "Overview", icon: "grid" },
+  { id: "portfolio", name: "Inkomstenportfolio", icon: "layers" },
+  { id: "overview", name: "Survey demo", icon: "grid" },
   { id: "opportunities", name: "Opportunities", icon: "surveys" },
   { id: "history", name: "Survey history", icon: "history" },
   { id: "platforms", name: "Platforms", icon: "layers" },
@@ -16,7 +18,7 @@ const nav = [
 const readPage = () =>
   nav.some((n) => n.id === location.hash.slice(1))
     ? location.hash.slice(1)
-    : "overview";
+    : "portfolio";
 const page = ref(readPage());
 const workspace = ref(null),
   loading = ref(true),
@@ -216,7 +218,7 @@ onUnmounted(() => {
 <template>
   <div class="app-shell">
     <aside class="sidebar" :class="{ 'mobile-open': mobileMenu }">
-      <a class="brand" href="#overview" @click.prevent="navigate('overview')"
+      <a class="brand" href="#portfolio" @click.prevent="navigate('portfolio')"
         ><span class="brand-icon"><i></i><i></i><i></i></span
         ><span
           >income<span class="brand-light">hub</span
@@ -250,18 +252,17 @@ onUnmounted(() => {
       <div class="sidebar-bottom">
         <div class="sidebar-note">
           <span class="note-icon"><Icon name="shield" :size="22" /></span
-          ><strong>Your time. Your answers.</strong>
-          <p>
-            We organize the opportunities.<br />You stay in control of every
-            survey.
-          </p>
+          ><strong>Bewijs vóór opschalen.</strong>
+          <p>Valideer kleine experimenten.<br />Schaal wat werkelijk werkt.</p>
           <button @click="navigate('automations')">
             Explore automations <Icon name="chevron" :size="15" />
           </button>
         </div>
         <div class="sidebar-profile">
           <span class="profile-avatar">S</span>
-          <div><strong>Your workspace</strong><small>Local demo</small></div>
+          <div>
+            <strong>Your workspace</strong><small>Local workspace</small>
+          </div>
           <button
             class="sidebar-settings"
             aria-label="Open settings"
@@ -298,7 +299,12 @@ onUnmounted(() => {
               aria-label="Search opportunities"
               placeholder="Search opportunities…"
               @input="navigate('opportunities')" /></label
-          ><span class="demo-tag"><span></span>Demo mode</span>
+          ><span class="demo-tag"
+            ><span></span
+            >{{
+              page === "portfolio" ? "Eigen registraties" : "Survey demo"
+            }}</span
+          >
           <div class="notification-container">
             <button
               class="icon-button notification-button"
@@ -342,6 +348,7 @@ onUnmounted(() => {
         <div v-if="loading" class="page-loading">
           <span class="spinner"></span>Loading your workspace…
         </div>
+        <PortfolioView v-else-if="page === 'portfolio'" />
         <template v-else-if="workspace">
           <div class="page-heading">
             <div>
@@ -485,8 +492,9 @@ onUnmounted(() => {
                     <PlatformMark :platform="p" small />
                     <div class="performance-info">
                       <div>
-                        <strong>{{ p.name }}</strong
-                        ><span>{{ money(p.total) }}</span>
+                        <strong>{{ p.name }}</strong><span>{{
+                          money(p.total)
+                        }}</span>
                       </div>
                       <div class="progress-track">
                         <span
@@ -694,10 +702,10 @@ onUnmounted(() => {
                             small
                           />
                           <div>
-                            <strong>{{ s.title }}</strong
-                            ><span class="subline">{{
-                              platform(s.platformId)?.name
-                            }}</span>
+                            <strong>{{ s.title }}</strong><span
+                              class="subline"
+                              >{{ platform(s.platformId)?.name }}</span
+                            >
                           </div>
                         </div>
                       </td>
@@ -961,12 +969,14 @@ onUnmounted(() => {
                 </div>
                 <div class="usage-metrics">
                   <div>
-                    <strong>{{ workspace.usage.calls }}</strong
-                    ><span>AI API calls</span>
+                    <strong>{{ workspace.usage.calls }}</strong><span
+                      >AI API calls</span
+                    >
                   </div>
                   <div>
-                    <strong>{{ money(workspace.usage.costCents) }}</strong
-                    ><span>API cost</span>
+                    <strong>{{ money(workspace.usage.costCents) }}</strong><span
+                      >API cost</span
+                    >
                   </div>
                 </div>
                 <p class="settings-note">
