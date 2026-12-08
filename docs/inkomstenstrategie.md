@@ -10,7 +10,7 @@ Het product verdient momenteel niets: het toont fictieve gegevens. Een mooi dash
 
 Surveydeelname blijft persoonlijk werk. De mogelijke waarde van deze software zit in minder zoektijd, betere selectie en betrouwbaar betalingsbeheer. Ze kan geen beschikbaar aanbod, toelating of profielgeschiktheid creëren. Meer platformen kunnen meer administratie en afwijzingen betekenen in plaats van meer winst. Zonder betrouwbare, toegestane gegevensbron is een adapter alleen onderhoudslast.
 
-We behandelen surveys daarom eerst als een kleine proef voor actieve bijverdiensten. Schaalbaarheid en passief inkomen zijn niet aangetoond. Ook een later SaaS-product zou aparte betaalbereidheid van klanten moeten bewijzen; persoonlijk surveygeld valideert dat bedrijfsmodel niet.
+We behandelen surveys daarom eerst als een kleine proef voor actieve bijverdiensten. Schaalbaarheid en passief inkomen zijn niet aangetoond. De [bedrijfsstrategie](bedrijfsstrategie.md) geldt voor het private AI-bedrijfsbesturingssysteem en de commerciële dienstverlening; de Hub zelf is geen SaaS-product voor klanten. Persoonlijk surveygeld valideert geen zakelijke acquisitie- of leveringsketen.
 
 ## Wat de officiële bronnen daadwerkelijk onderbouwen
 

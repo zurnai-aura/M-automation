@@ -1,73 +1,105 @@
-# Roadmap — Income Automation Hub als inkomstenportfolio
+# Roadmap — privaat AI-bedrijfsbesturingssysteem
 
-Visie bijgesteld op 8 december 2026: een grotendeels autonoom systeem dat legitieme kansen ontdekt, valideert, uitvoert, financieel beoordeelt en begrensd opschaalt of stopt. Enquêtes zijn één onafhankelijk experiment, geen architectuurkern en geen voorwaarde voor ander onderzoek.
+Bijgesteld op 8 december 2026. Het interne platform wordt private bedrijfsinfrastructuur die voor de eigenaar klanten helpt verwerven, opdrachten uitvoeren en inkomsten beheren. Het bedrijfsbesturingssysteem en zijn dashboard zijn geen SaaS-aanbod aan klanten. Zie de [bedrijfsstrategie](bedrijfsstrategie.md) voor de commerciële keten, agentrollen, vier autonomieniveaus en [kortste route naar de eerste klant](bedrijfsstrategie.md#kortste-realistische-route-naar-de-eerste-betalende-klant).
 
-Zie [marktvergelijking van 15 concrete modellen](marktonderzoek.md), [de drie goedkope proeven](marktonderzoek.md#drie-experimentkaarten), [architectuur](architecture.md) en [code-audit](codebase-audit.md). Het eerdere [enquêteplan](inkomstenstrategie.md) geldt uitsluitend voor die afzonderlijke proef.
+Het [marktonderzoek naar vijftien proposities](marktonderzoek.md) blijft de onderbouwde hypotheselijst. Enquêtes blijven één klein [afzonderlijk experiment](inkomstenstrategie.md). Hun uitkomsten blokkeren geen van de onderstaande zakelijke stappen.
 
-## Beslisprincipes
+## Nu beschikbaar en behouden
 
-- Hypothese, extern marktsignaal, eigen interview, koopintentie en ontvangen geld blijven verschillende bewijsniveaus.
-- Geen omzet uit testdata, API-aanbod, punten of pending. Werkelijke kosten verdwijnen niet door een budgetblokkade.
-- Een euro ontvangen is geen euro winst. Volg cash, refunds, volledige operationele kosten en eigen tijd apart.
-- Automatische levering is pas waardevol bij herhaalbare acquisitie en voldoende marge. Meten vóór extra infrastructuur.
-- Menselijke goedkeuring voor klantcontact, uitgaven, contracten, publicaties, gevoelige data en belangrijke externe besluiten. Goedkeuring bindt aan scope, budget, ontvanger, vervaldatum en intrekbaarheid; een generieke toggle is geen volmacht.
-- Ontdekking/onderzoek voor andere modellen loopt onafhankelijk van de enquêteproef. Stopcriteria gelden per experiment, niet voor het hele portfolio.
+- Werkende Vue/Vite- en Express-basis, centrale fouten, lokale toegangsgrenzen en memory/optionele MongoDB-snapshotopslag.
+- Apart portfolio met experimenten, bron-/interviewsignalen, actieve tijd, lokale beleidsregels en een leeg startend echt cashgrootboek.
+- Handmatige EUR-omzet/kosten/refunds, pending/confirmed, unieke referenties en correctie-tegenboekingen. Geen bankverificatie of volledige nettowinstboekhouding.
+- Lokale module-uitvoerder met toggles, overlap-/quotacontrole, uitvoeringslog en stop-/overspendgrenzen.
+- Beperkte lokale productfeed-CSV-check met foutcodes en JSON-rapport; geen volledige Merchant-validatie of klantvriendelijk eindpakket zonder review.
+- Behouden survey-demo, tests en niet-destructieve toevoeging van een portfolio aan oude snapshots.
 
-## Fase 1 — Herbruikbare basis en eerste zakelijke proef (nu)
+Nog niet beschikbaar: autonoom leadonderzoek, e-mailuitvoering, CRM, voorstellen/contracten, volledige project- en leveringsworkflow, facturatieconnectoren of een werkende commerciële multi-agentorganisatie. De huidige uitvoerder weigert betaalde/externe modules volledig. Deze documentwijziging implementeert die functies niet.
 
-**Behouden:** Vue/Vite, Express, centrale fouten, lokale beveiligingsgrenzen, memory/MongoDB-opslag, surveyadapters en bijbehorende tests.
+## Fase 1 — Eén verkoopgereed aanbod, minimaal nieuwe techniek
 
-**Deze wijziging implementeert:**
+**Doel:** een concrete beperkte dienst die we betrouwbaar kunnen aanbieden en leveren. Begin met de feed-herstelpilot; tenderbriefing en API-contractbewaking krijgen parallel alleen begrensd bewijswerk.
 
-- Apart inkomstenportfolio met drie zakelijke hypotheses en de enquêteproef, zonder fictieve omzet of klanten.
-- Generieke experimentregistratie; nieuwe hypothese aanmaken kan via API, zonder surveyplatform.
-- Handmatige echte EUR-cashregistratie: revenue, expense, refund, expense refund, pending/confirmed, unieke referenties en correctie-tegenboekingen. Geen bankconnector of automatische bewijsverificatie.
-- Actieve tijd, bron-/interviewsignalen, lokale budgetten, beslisredenen en reviewtermijn per experiment.
-- Gedeelde lokale module-uitvoerder: discovery-wrapper voor de bestaande mocksurveys, portfolio-review en eerste productfeed-audit. Onafhankelijke module-aan/uit, runlog, limiet en overlapblokkade.
-- Stop/paused- en overspendblokkade voor gekoppelde runs. Suggesties voor review/stop/schaal; geen autonome uitgaven of schaalacties.
-- Lokale CSV-audit met begrensde parsing, foutcodes, herstelregels en downloadbaar JSON-rapport; geen websites benaderen of productdata wijzigen.
-- Oude snapshots krijgen een leeg portfolio erbij; bestaande surveyrecords blijven behouden. MongoDB bewaart dit nog als één atomair snapshot, niet als schaalbare multi-tenant administratie.
+1. Maak één offerte-/aanbodblad, synthetisch voorbeeld, klantinvoercheck en acceptatiecriteria voor de bestaande feedchecker.
+2. Testprijs als aanname: €39 exclusief eventueel toepasselijke btw, voor één passende export van maximaal 200 rijen/12 KB, menselijke controle, herstelkaart en één verduidelijkingsronde.
+3. Leg uitsluitingen, beschikbare capaciteit, bewaartermijn en afhandeling van ongeschikte invoer vast. Geen certificering, advertentieresultaat of niet-geteste controle beloven.
+4. Laat de eigenaar prijs, voorwaarden, facturatie-/ontvangstwijze en definitieve verkooptekst beoordelen. Geen checkout, publieke klantomgeving of nieuwe abonnementen bouwen als dat niet nodig is.
+5. Budget: nul nieuwe externe cashuitgaven zonder expliciet akkoord; maximaal acht volgende bouwuren vóór koopbewijs. Alle overige actieve tijd eveneens registreren.
 
-**Acceptatie:** bestaande surveytests slagen; nieuwe tests bewaken nulstart, kasberekening, pending, refunds/correcties, dubbele records, budgetblokkade zonder verborgen verlies, CSV-fouten en stop-/modulegrenzen. Browserflow maakt een echt berekend voorbeeldrapport zonder klant- of omzetclaim.
+**Autonomie:** handmatig/ondersteund voor commerciële besluiten; semi-autonoom voor de bestaande toegestane lokale checks.
 
-## Fase 2 — Drie goedkope validatietrajecten naast elkaar
+**Gereed wanneer:** scope en voorbeeld leverbaar zijn, een passende betaal-/factuurroute bestaat en de eigenaar een concrete aanbieding kan goedkeuren. Geen prospect of omzet verzinnen om deze fase af te vinken.
 
-1. Productfeed-herstelpilot: eerste leverbare beperkte dienst, maximaal acht volgende bouwuren.
-2. Niche-tenderbriefing: officiële data en twintig gelabelde matches, nog geen algemene notificatie-SaaS.
-3. API-contractbewaking: incidentbewijs op fixtures en passende bureaus, geen live gateway.
+## Fase 2 — Eerste gekwalificeerde klant verwerven
 
-Onderzoek kan parallel, grote bouwinspanningen niet. Extern pilotbudget start op €0; uitgaven en concrete benadering pas na menselijk akkoord. Gesprekken en betaalverzoeken hebben een goedgekeurde tekst/ontvanger/scope. De actuele vergelijking bepaalt welk experiment wordt gepauzeerd als er geen betalingsbewijs volgt. Enquêtes blijven een begrensde persoonlijke proef met de eigen stopregels.
+**Doel:** behoefte en betaling bewijzen via een kleine, zorgvuldige acquisitieketen.
 
-**Eerste financiële mijlpaal:** €10 werkelijk ontvangen voor een eerlijk geleverde dienst/product. Zonder betaalwijze/facturatiegereedheid en koper geen autonome “verkoop” simuleren.
+- Stel maximaal vijf passende kleine web-/Shopping-bureaus voor met bron, relevantie, vermoedelijke rol en expliciete onzekerheden. Bestaande warme contacten zijn nog niet vastgesteld.
+- Controleer vóór benadering of het kanaal en de contactroute voor dit doel zijn toegestaan. Leg voorkeuren, eerdere benadering, afmelding en databeperkingen vast; publiek vindbaar is geen automatische toestemming.
+- AI bereidt vragen en een persoonlijk eerste bericht voor. Eigenaar keurt concrete ontvanger, tekst en kanaal goed. Geen berichten versturen als onderdeel van alleen deze roadmapwijziging.
+- Begrijp de huidige werkwijze, bestaande gratis tools en het resterende probleem vóór een offerte. Geen respons als koopintentie tellen.
+- Bereid één afgebakende offerte en projectplan voor. Eigenaar blijft verantwoordelijk voor bindende voorwaarden, toezeggingen en prijsafwijkingen.
 
-## Fase 3 — Van betalingen naar betrouwbare €100 nettowinst/maand
+**Eerste technische ondersteuning:** voeg alleen waar handmatige coördinatie tekortschiet minimale lead-/gespreks-/voorkeurrecords, concepten en een approvallog toe. Een volledige CRM-suite of agentzwerm is geen voorwaarde om een klant te spreken.
 
-- Volledige administratie: transactiedata invoeren/bewerken via UI, pending bevestigen, refunds/fees koppelen, correcties en reconciliation/export. De API ondersteunt de eerste bevestiging/tegenboeking al; UI en bankimport volgen.
-- Normaliseren naar owner-scoped MongoDB-collecties, migraties, unieke indexes en atomische transacties. Backups/herstel testen vóór langdurige echte administratie.
-- Contractscope, dataretentie, authenticatie en audittrail vóór externe hosting of klantdata. Geheimen versleutelen en tenantisolatie vóór live connectors.
-- Kosten van acquisitie, ontwikkeling, support en onderhoud registreren; kaswinst als tussentijdse proxy onderscheiden van volledige nettowinst.
-- Eén verkoopkanaal en een tweede betaalperiode testen; eenmalige pilots niet als MRR tellen.
+**Autonomie:** ondersteund. Een eerste e-mailconnector wordt pas gekozen en gebouwd bij geautoriseerde toegang en een concrete te verzenden actie. Eerst concept/goedkeuring, geen autonome sequence.
 
-**Doorgaan:** volledige maandreconciliatie, positieve bijdrage, beheersbare menselijke last en herhaalvraag. **Stop/versmal:** geen betaalde pilot na de vooraf gekozen gesprekken, gratis alternatief lost het probleem afdoende op, of support vernietigt de marge.
+**Gereed wanneer:** één passende klant een duidelijk omschreven betaalde opdracht aangaat. Eerste leergrens vijf passende gesprekken; maximaal tien na relevant bewijs en een eigenaarbesluit.
 
-## Fase 4 — €500 → €1.000 nettowinst/maand en begrensde autonomie
+## Fase 3 — Eerste opdracht betrouwbaar leveren en betaling vaststellen
 
-- Alleen het winnende patroon productiseren: officiële databron, queues, idempotency, retries/backoff, dead-letter, source timestamps en uitvoerings-/kostenreservering.
-- Opportunity Discovery Engine verzamelt toegestane openbare signalen; Business Validation Engine vergelijkt hypotheses met echte conversie-/margegegevens. Nieuwe signalen leiden eerst tot een voorstel.
-- Approval workflow met concrete actie, euro-/tokenlimiet, rate limit, ontvanger/doel, vervaldatum en intrekking; controles direct vóór uitvoering.
-- Centrale Cost Management met shared overhead én per-module marginale kosten; vooraf budget reserveren, daarna werkelijk verbruik afrekenen. Geen dubbele toewijzing.
-- Outcome-monitoring, incidenten, kill switch en veilige rollback. Geen nieuwe klanten onboarden boven capaciteit.
+- Leg overeengekomen scope, inputbevoegdheid, taken, acceptatiecriteria, prijs en planning vast.
+- Laat lokale controles en reproduceerbare tests automatisch draaien; bereid een klantvriendelijke herstelkaart voor.
+- Voer inhoudelijke en onafhankelijke QA uit. Twijfel of falen blokkeert gereedmelding; AI mag geen bevindingen of testbewijs verzinnen.
+- Laat de eigenaar de exacte eindversie, ontvanger en definitieve oplevering goedkeuren. Geen directe productieaanpassingen bij de klant.
+- Bereid factuur en betaalopvolging voor binnen overeengekomen afspraken. Registreer werkelijk ontvangen geld, fees, refunds en alle actieve tijd met bronreferenties.
+- Vraag na passende goedkeuring feedback en toets een volgende betaalde controle. Een losse audit is geen terugkerend abonnement.
 
-**Acceptatie:** minstens drie cohorten/maanden met betaalde retentie en positieve volledige marge; bekende supportminuten, acquisitiekosten en terugverdientijd. Autonomiepercentage meet aantallen probleemloos geleverde runs én menselijke minuten over de hele keten, niet alleen automatische taakuitvoer.
+**Mijlpaal:** minimaal €10 werkelijk ontvangen omzet; geen pending, punten, fictieve order of dubbelgetelde payout. Beoordeel daarnaast de volledige pilotmarge en klantacceptatie.
 
-## Fase 5 — €5.000+/maand en verdere groei
+**Stop/versmal:** geen betaalde pilot na tien passende gesprekken, gratis zelfdiagnose volstaat, of normale levering blijft boven dertig minuten bij de testprijs. Bij gebrek aan behoefte de volgende hypothese toetsen, niet de infrastructuur blijven uitbreiden.
 
-Geen softwarematige omzetlimiet; wel technische, markt- en bevoegdheidsgrenzen. Schaal succesvolle modules met capaciteit/quotas/queues per tenant, gemeten kostencurves en distributie. Diversifieer pas na bewezen herhaalbare verkoop van de eerste module; een tweede stroom vermindert afhankelijkheid maar verdubbelt mogelijk supportcomplexiteit.
+## Fase 4 — Herhaalbare acquisitie en levering, richting €100 nettowinst/maand
 
-Voeg dynamische portfolio-budgetten, cohortanalyse, churn, kanaalconcentratie en automatische pauze van overtredende taken toe. Budgetverhoging, nieuw kanaal, prijswijzigingen en belangrijke externe acties blijven expliciete menselijke beslissingen totdat afgebakende bevoegdheden anders zijn goedgekeurd.
+**Doel:** dezelfde commerciële keten herhalen zonder ieder project opnieuw uit te vinden.
 
-**Geen toegangspoort op surveyomzet:** surveyresultaten kunnen nul zijn terwijl een B2B-proef doorgaat. Een tegenvallend model wordt gestopt; de gedeelde infrastructuur en relevante leerresultaten blijven behouden.
+- Meet contact → behoefte → offerte → order → geaccepteerde levering → betaling. Houd mislukkingen en acquisitie-/supporttijd zichtbaar.
+- Maak herbruikbare opdracht-, ontwerp-, code-, rapport-, QA- en overdrachtssjablonen op basis van werkelijke herhaling.
+- Voeg minimale project-/taakrecords, artefactversies, QA-bewijs en factuur-/payoutreconciliatie toe waar nodig.
+- Test betaalde herhaalvraag vóór onderhouds- of abonnementscontracten. Eigenaar keurt nieuwe verplichtingen en voorwaarden goed.
+- Versterk duurzame opslag, backups/herstel, klantdata-afspraken, geheimenbeheer en toegangsscheiding vóór live klantconnectors of extern bereik. Normaliseer groeiende records wanneer de snapshotgrenzen dat vereisen.
 
-## Wat niet als werkend wordt voorgesteld
+**Gereed wanneer:** een volledig gereconcilieerde maand positieve nettowinst volgens de vastgelegde kostendefinitie toont, met voldoende kwaliteit en beheersbare menselijke last. De app toont tot die tijd slechts expliciet gelabelde tussenmetingen. Eigen tijd blijft apart gewaardeerd.
 
-Nog niet geïmplementeerd: autonome web-discovery, klantwerving, facturatie/checkout, bankverificatie, live TED-/API-monitorconnectors, betaalde AI-kostenmeter, volwaardige nettowinstboekhouding, distributed jobs of risicovolle actiegoedkeuring. De huidige uitvoerder weigert betaalde/externe modules volledig. De financiële ambities zijn doelen, geen voorspellingen of reeds verdiende bedragen.
+## Fase 5 — Gespecialiseerde agents en begrensde autonome workflows
+
+Dit werk begint bij bewezen knelpunten, niet bij een vooraf vast aantal agents. De [agentrollen in de strategie](bedrijfsstrategie.md#modulaire-multi-agentdoelarchitectuur) zijn logische verantwoordelijkheden. Begin met een eenvoudige orchestrator en gestructureerde taakoverdracht; splits uitvoering pas bij aantoonbaar kwaliteits- of rechtenvoordeel.
+
+**Commerciële keten:** research → leadgeneratie → behoefte/kwalificatie → persoonlijke outreach en e-mailopvolging → CRM → offerte → planning → ontwerp/bouw → QA → eigenaarrelease → facturatie/betalingen → onderhoud/abonnement.
+
+**Gedeelde services:** Opportunity Discovery, Business Validation, Automation, Revenue Management, Cost Management, Performance Analytics en Risk Management blijven verantwoordelijk voor bewijs, uitvoering, geld en grenzen. Leads/projecten zijn eigen domeinen en geen surveyrecords.
+
+**Verplichte techniek vóór echte externe autonomie:**
+
+- Workflowgebonden rechten, tools, data, kanaal, ontvangers, budget, looptijd en intrekking; concrete approval per relevante actie/versie.
+- Centrale contactvoorkeuren/suppressies en controle direct vóór verzenden, ook bij retries en nieuwe experimenten.
+- Duurzame taken, idempotency per side effect, limieten, retries/backoff en veilige stop/herstel.
+- Kosten vooraf reserveren en werkelijk verbruik reconciliëren; budget alleen is nooit toestemming voor een uitgave.
+- Geïsoleerde klant-/projectcontext, secretsbeveiliging, audittrail en bescherming tegen instructies uit onbeheerde mail/webinhoud.
+- Onafhankelijke QA en escalatie bij klachten, gevoelige communicatie, scopewijziging, ontbrekende rechten of falende tests.
+
+**Vier niveaus:** handmatig, ondersteund, semi-autonoom en autonoom binnen expliciet mandaat. Een workflow krijgt pas meer autonomie na voldoende echte uitvoeringen zonder onopgeloste kritieke fouten en een eigenaarbesluit. Die drempel wordt vóór de proef vastgelegd; geen willekeurig succespercentage achteraf kiezen.
+
+**Eigenaarsgrenzen blijven gelden op elk niveau:** bindende contracten, gevoelige klantcommunicatie, uitgaven en definitieve productoplevering. Routinewerk binnen goedgekeurde scopes kan later zelfstandig, deze besluiten niet stilzwijgend.
+
+## Fase 6 — €500 → €1.000 → €5.000+ maandwinst en verdere groei
+
+De bedragen zijn ambities, geen voorspellingen of toegangspoorten die onderzoek blokkeren. Schaal op basis van bewezen vraag, kanaalrendement, retentie, leveringscapaciteit en volledige marge. Groei hoeft niet te bestaan uit meer interne dashboardfuncties of verkoop van de orchestratielaag.
+
+- Volg minimaal meerdere opeenvolgende cohorten/maanden op herhaalaankopen, churn, supportminuten, volledige kosten en terugverdientijd van acquisitie/ontwikkeling.
+- Meet autonomie over de hele keten: menselijke minuten per order, foutloos geleverde workflows, escalaties en hersteltijd.
+- Automatiseer gevalideerde routineacquisitie en onderhoud binnen kanaal-/privacyregels; geen groei door spam of ongeautoriseerde data.
+- Vergroot werkcapaciteit met queues, projectisolatie en modules wanneer werkelijke belasting dat vraagt. Geen generieke publieke multi-tenant SaaS-laag zonder eigen zakelijke noodzaak.
+- Voeg een tweede inkomstenmodel toe als de eerste keten voldoende herhaalbaar is; onderzoek blijft ondertussen parallel. Stop verliesgevende experimenten met behoud van audit- en leergegevens.
+- Nieuwe uitgaven, grotere bevoegdheden, prijs-/contractwijzigingen en belangrijke externe beslissingen blijven expliciete eigenaarbesluiten.
+
+Het eindbeeld is een private AI-bedrijfsvoering die daadwerkelijk klanten bedient en winst genereert. De eerstvolgende stap blijft klein en toetsbaar: één passend probleem, één concrete koper, één gecontroleerde levering en één echte betaling.

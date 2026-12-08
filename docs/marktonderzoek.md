@@ -1,5 +1,7 @@
 # Marktkeuze voor een autonoom inkomstenportfolio
 
+**Strategische context:** de [bedrijfsstrategie](bedrijfsstrategie.md) positioneert de Hub als private bedrijfsinfrastructuur. De hieronder onderzochte diensten/producten zijn mogelijke inkomstenbronnen voor de eigenaar; het interne dashboard en de agentinfrastructuur zijn geen SaaS-aanbod aan klanten. Bestaande verwijzingen naar SaaS toetsen een afzonderlijke propositie, niet verkoop van het besturingssysteem.
+
 Onderzoek en beslisversie: **8 december 2026**. Dit is openbare deskresearch naar vijftien scherp afgebakende proposities, plus het lopende enquête-experiment. De drie bronrapporten bevatten de concrete primaire links, doelgroep, concurrentie, toegangsvoorwaarden, uren/kosten, acquisitie en stopregels per model:
 
 - [B2B: vijf proposities en genoemde klantcases](research-b2b.md).

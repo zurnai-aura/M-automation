@@ -1,6 +1,6 @@
 # Income Automation Hub
 
-A modular workspace for discovering, validating and operating legitimate income experiments. Vue 3/Vite + Express + optional MongoDB remain the foundation. Surveys are one independent experiment alongside B2B services, data products and subscriptions.
+Private business infrastructure for the owner: an AI company operating system intended to research opportunities, acquire suitable customers, deliver paid work and manage revenue, costs and maintenance. The internal platform/dashboard is not a SaaS product offered to customers. Vue 3/Vite + Express + optional MongoDB remain the foundation; surveys are one small independent experiment.
 
 **Current status:** working local portfolio, manually recorded real EUR cash/time/evidence, deterministic business review and a bounded productfeed CSV audit. The original survey dashboard remains a clearly labeled mock demo. No real revenue or customers are seeded. No paid API, automatic prospect contact, live customer monitoring or external spending is enabled.
 
@@ -8,8 +8,10 @@ Repository: [zurnai-aura/M-automation](https://github.com/zurnai-aura/M-automati
 
 ## Business direction
 
+The [business strategy](docs/bedrijfsstrategie.md) defines the full commercial lifecycle, modular agent roles, four autonomy levels and the shortest validation path to a first paying customer. These are target capabilities, not implemented autonomous customer acquisition or delivery. The owner retains control over binding contracts, sensitive customer communication, expenses and final delivery. Validate workflows before adding complex multi-agent infrastructure.
+
 - [Research and ranking of 15 concrete income models](docs/marktonderzoek.md), with primary sources, contrary evidence and explicit assumptions.
-- [Portfolio roadmap and financial milestones](docs/roadmap.md): €10 received revenue, then €100/500/1,000/5,000+ monthly net profit as ambitions.
+- [Private company-operations roadmap and financial milestones](docs/roadmap.md): €10 received revenue, then €100/500/1,000/5,000+ monthly net profit as ambitions.
 - [Architecture and seven responsibilities](docs/architecture.md), including exact implemented limits.
 - [Codebase audit and reuse decisions](docs/codebase-audit.md).
 
