@@ -1,5 +1,11 @@
 # Incremental roadmap
 
+## Revenue validation takes priority
+
+The next objective is a verified real payment with complete active-time and cost records, not more demo features. Follow the [critical income validation plan](inkomstenstrategie.md): a bounded 14-day pilot, one accessible platform first, separate demo/real data, and explicit continue/stop criteria. The initial proposed €8/hour operating-return threshold is a decision assumption before personal taxes, not an earnings forecast. No paid AI or new hosting spend is needed for the pilot.
+
+A live integration is justified only after both permission and economic value are established. Study rates alone exclude search/screenout/admin time and do not establish available work volume. Later milestones below are conditional on evidence; they are not a commitment to implement all seven platforms.
+
 ## Milestone 1 — Local foundation (implemented)
 
 - Vue 3/Vite dashboard with overview, opportunities, history, platform management, automations and settings.
@@ -11,19 +17,22 @@
 
 A local isolated MongoDB test verifies reconnection persistence and rejected-mutation rollback. Link and push to the private GitHub remote once authenticated access is available.
 
-## Milestone 2 — Reliable personal records
+## Milestone 2 — Real records and first verified payment
 
 - Extend MongoDB integration coverage to interrupted writes, snapshot migration and database availability failures.
 - Move snapshots into owner-scoped normalized collections; enforce indexes and atomic accounting transitions.
-- Add explicit manual entry/import of real survey metadata and native rewards, keeping it separate from fixtures.
+- Prioritize manual entry of real attempts, actual time, search/screenout/admin time and native rewards in an empty real workspace, kept separate from fixtures.
+- Separate pending, approved, rejected and paid rewards; reconcile grouped cashouts without counting reward and cashout twice. Track fees and distinguish cash from points/gift cards.
+- Execute the bounded pilot before extending discovery or adding paid services.
 - Track native currency/points and optional explicit conversion rates; never silently treat points as EUR.
 - Add corrections, payment reconciliation, export/deletion and retention controls.
 - Define authentication and backup requirements before any remote hosting.
 
-Acceptance: a real manually entered opportunity and payment survive restarts, duplicates cannot double-count, and demo records cannot enter real totals.
+Acceptance: real attempt/payment records survive restarts; duplicates and grouped payouts cannot double-count; demo records cannot enter real totals; an actual cashout is reconciled to its attempts and all active time. Report realized operating cash return before personal taxes, sample size, available work and uncertainty before deciding whether to continue.
 
 ## Milestone 3 — First permitted discovery integration
 
+- First pass the pilot's economic decision gate; otherwise pause integration work.
 - Recheck actual regional terms and written entitlements for one platform.
 - Prototype with consented, redacted email fixtures before mailbox access.
 - Choose the smallest mailbox scope, sender allowlist and validated link domains; store no raw emails by default.

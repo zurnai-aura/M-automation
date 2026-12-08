@@ -6,6 +6,10 @@ A modular personal dashboard for finding and managing legitimate online income o
 
 Repository: [zurnai-aura/M-automation](https://github.com/zurnai-aura/M-automation).
 
+## Revenue objective
+
+The goal is verified income, not larger demo totals. The [critical income validation plan](docs/inkomstenstrategie.md) defines a bounded practical pilot, full time/cost measurement and explicit continue/stop criteria. This app has not demonstrated real earnings yet. The next product milestone is manual real-attempt/payment tracking, separated from mock data, followed by a verified cashout. Further integrations and AI depend on measured economic value.
+
 ## Quick start
 
 Requirements: Node.js **22.12+** (Node 24 LTS recommended), npm 10+, Git. MongoDB is optional.
@@ -139,6 +143,7 @@ Do not force-push over existing remote work. If GitHub returns `Repository not f
 - [API reference](docs/api.md)
 - [Official platform research](docs/platform-research.md)
 - [Incremental development roadmap](docs/roadmap.md)
+- [Critical income validation plan (Dutch)](docs/inkomstenstrategie.md)
 
 ## Verification
 
