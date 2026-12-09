@@ -6,6 +6,7 @@ import { createStore } from "../src/db/store.js";
 import { readConfig } from "../src/config/env.js";
 import { createEngine } from "../src/automation/engine.js";
 import { createSeed } from "../src/data/seed.js";
+import { createAcquisitionService } from "../src/acquisition/service.js";
 // Always create a uniquely named disposable database. Never drop a supplied database.
 test("MongoDB persists workspace changes across reconnection and rolls back failed mutations", async () => {
   const uri = new URL(
@@ -91,6 +92,63 @@ test("old survey snapshots gain an empty independent portfolio without changing 
     store = await createStore(config);
     assert.equal(store.read().portfolio.moduleSettings["feed-audit"], false);
     assert.equal(store.read().payments.length, legacy.payments.length);
+    assert.equal(store.read().acquisition.leads.length, 0);
+  } finally {
+    if (mongoose.connection.readyState === 1)
+      await mongoose.connection.dropDatabase();
+    await store?.close();
+  }
+});
+
+test("real CRM structure, suppression, measured time and linked ledger persist across MongoDB reconnection", async () => {
+  const uri = new URL(
+    process.env.MONGODB_TEST_URI || "mongodb://127.0.0.1:27017",
+  );
+  uri.pathname = `/income_hub_test_${randomUUID().replaceAll("-", "")}`;
+  const config = readConfig({
+    STORAGE: "mongodb",
+    MONGODB_URI: uri.toString(),
+  });
+  let store;
+  try {
+    store = await createStore(config);
+    let service = createAcquisitionService(store, config);
+    const lead = await service.addManual({
+      companyName: "EXPLICIT MONGO TEST FIXTURE",
+      website: "https://fixture.invalid",
+      country: "BE",
+      language: "nl",
+      sourceUrl: "https://example.org/fixture-request",
+      sourceType: "inbound",
+      need: "Unit-test fixture, not a real lead",
+      serviceId: "data",
+    });
+    await service.draft(lead.id, { kind: "sample-report" });
+    await service.recordTime(lead.id, {
+      minutes: 11,
+      category: "preparation",
+      reference: "test-time",
+    });
+    await service.recordCash(lead.id, {
+      kind: "expense",
+      amountCents: 500,
+      reference: "test-expense",
+      evidenceRef: "fixture-only",
+      occurredAt: new Date().toISOString(),
+    });
+    await service.optOut(lead.id, { reason: "Unit-test opt-out" });
+    await store.close();
+    store = await createStore(config);
+    service = createAcquisitionService(store, config);
+    const result = service.overview();
+    assert.equal(result.leads.length, 1);
+    assert.equal(result.leads[0].optedOut, true);
+    assert.equal(result.leads[0].finances.costCents, 500);
+    assert.equal(result.drafts[0].status, "stale");
+    assert.equal(result.timeEntries[0].minutes, 11);
+    assert.equal(store.read().portfolio.timeEntries[0].minutes, 11);
+    assert.equal(result.suppressions.length, 1);
+    assert.equal(store.read().portfolio.entries[0].leadId, lead.id);
   } finally {
     if (mongoose.connection.readyState === 1)
       await mongoose.connection.dropDatabase();

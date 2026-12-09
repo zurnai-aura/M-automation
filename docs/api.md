@@ -68,3 +68,24 @@ Geen endpoint accepteert een API-sleutel of willekeurige provider-URL. Gebruik d
 AI-bedragen zijn USD-micro-eenheden, geen EUR-cashboekingen. Per-agent en per-experiment aggregaten zitten in de UTC-dag/maandcounters; een poging koppelt deze aan taskId en aangevraagd/gerapporteerd model. Unknown usage blijft onbekend en blokkeert vervolgaanvragen. In-memory opslag is voor mock; live generatie vereist MongoDB. Een herhaalde requestId retourneert 409 in plaats van nogmaals te genereren.
 
 De huidige prompt-/outputvalidator biedt structuurcontrole, geen garantie van waarheid of volledige persoonsgegevensdetectie. Het mockfixturebewijs staat alleen in `ai.demoEvidence`, nooit in de zakelijke marktsignalen of inkomsten. Er zijn negen configuratierollen; uitsluitend sales heeft nu een begrensde interne conceptworkflow.
+
+## Customer Acquisition Engine
+
+All routes retain the local-only access, origin and JSON-body restrictions. `GET /workspace` excludes the CRM. `GET /acquisition` returns prospects, source evidence, runs, drafts, contact preferences, suppression, measured time, services and actual lead-linked cash summaries. All initial CRM arrays are empty; survey fixtures are not prospects.
+
+| Method | Path                                    | Purpose                                                                                                                                                              |
+| ------ | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/acquisition/discover`                 | One real bounded TED search: `country`, optional NUTS `region`, `language`, `serviceIds`, `limit` (1–10). No arbitrary expert query or target URL.                   |
+| POST   | `/acquisition/leads`                    | Record an actual inbound/referral/public request/website observation with source URL, need, country, language and service. Owner provenance remains explicit.        |
+| PATCH  | `/acquisition/leads/:id/qualification`  | Set fit, rationale, next action, optional service/conversion and nonbinding value with basis. Invalidates old drafts.                                                |
+| POST   | `/acquisition/leads/:id/contact`        | Record method, specific basis, evidence URL and `countryRuleReviewed: true`; not independent legal verification.                                                     |
+| POST   | `/acquisition/leads/:id/opt-out`        | Record reason, propagate company/domain suppression and invalidate drafts.                                                                                           |
+| POST   | `/acquisition/leads/:id/drafts`         | Prepare deterministic source-linked concept with selected `kind`; no cloud AI.                                                                                       |
+| POST   | `/acquisition/drafts/:id/review`        | `decision`, exact `contentHash`, review `note`; approval requires current qualification/channel/deadline and no opt-out.                                             |
+| POST   | `/acquisition/leads/:id/communications` | Record actual manual inbound/outbound history; outbound requires approved current draft and permitted method. Never sends.                                           |
+| POST   | `/acquisition/leads/:id/time`           | Record actual `minutes`, `category`, unique `reference`; same entry is linked once to portfolio analytics.                                                           |
+| POST   | `/acquisition/leads/:id/cash`           | Record actual EUR `kind`, integer `amountCents`, unique `reference`, `evidenceRef`, `occurredAt` in the shared cash ledger. Existing reversal API corrects mistakes. |
+
+Discovery has a ten-search UTC daily limit and a one-minute cooldown, reserved before the network call. No automatic retries. Procedure deduplication retains owner fields, while an updated official source invalidates old qualification and drafts. Region filtering uses NUTS place of performance; language chooses an available source rendering and does not certify contact preference. A date-only deadline is treated conservatively: same-day/unknown dates are not imported as open leads.
+
+See [setup, privacy, contact rules and limits](customer-acquisition.md). There is no send endpoint, no automatic approval, no mailbox ingestion and no paid AI bypass.

@@ -4,7 +4,7 @@ Versie: 8 december 2026. Deze strategie verwerkt de verduidelijkte eigenaarsvisi
 
 ## Wat we bouwen en hoe het geld verdient
 
-Income Automation Hub wordt het private bedrijfsbesturingssysteem van de eigenaar. De eigenaar verdient aan concrete diensten, projecten, digitale producten en terugkerende onderhouds- of abonnementsafspraken die met deze infrastructuur worden gevonden, verkocht en uitgevoerd. Het interne dashboard en de orchestratielaag zijn bedrijfsinstrumenten; ze zijn geen SaaS-product dat we aan klanten proberen te verkopen.
+Income Automation Hub wordt het private bedrijfsbesturingssysteem van de eigenaar. De eigenaar verdient aan concrete diensten, projecten, digitale producten en terugkerende onderhouds- of abonnementsafspraken die met deze infrastructuur worden gevonden, verkocht en uitgevoerd. Het interne dashboard en de orchestratielaag zijn bedrijfsinstrumenten; we verkopen ze nu niet als SaaS. Na bewezen eigen acquisitie, levering en winst kan premium SaaS een afzonderlijk te valideren product worden.
 
 Een klant koopt een resultaat: een opgelost probleem, geleverd project, bruikbaar rapport of betrouwbaar onderhoud. De klant hoeft geen toegang tot het interne platform te krijgen. Klantportalen, toegang tot een afzonderlijk verkocht product of een externe API kunnen later onderdeel van een bewezen aanbod zijn, maar vormen geen reden om nu het hele bedrijfsbesturingssysteem als publiek multi-tenant SaaS te bouwen.
 
@@ -22,11 +22,13 @@ Enquêtes blijven een klein, onafhankelijk experiment. Hun succes of mislukking 
 6. Stop of versmal een propositie als betaalwaarde, rechten, kwaliteitsniveau of marge onvoldoende blijken. Hergebruik het gereedschap en de leerresultaten waar zinvol.
 7. Geen uitgaven, klantcontact of commerciële verplichtingen ontstaan door alleen deze strategie goed te keuren. Daarvoor gelden de concrete actierechten en eigenaarbesluiten hieronder.
 
-De [vergelijking van vijftien proposities](marktonderzoek.md) blijft openbare deskresearch. Bestaande commerciële aanbieders en hun cases bewijzen geen eigen betalende klanten. De huidige topdrie blijft een voorlopige werkvolgorde: productfeed-herstelpilot, niche-aanbestedingsbriefing en API-contractbewaking. We hoeven niet drie producten tegelijk te bouwen; bewijswerk kan parallel lopen.
+De [vergelijking van vijftien proposities](marktonderzoek.md) blijft openbare deskresearch. Bestaande commerciële aanbieders en hun cases bewijzen geen eigen betalende klanten. De vroegere topdrie (productfeed-herstel, aanbestedingsbriefing, API-contractbewaking) blijft een hypotheselijst, geen verplichte werkvolgorde. Concrete website-/UX- en procesvragen kunnen eerder worden gevalideerd. We hoeven niet drie producten tegelijk te bouwen; bewijswerk kan parallel lopen.
 
 ## Kortste realistische route naar de eerste betalende klant
 
-De eerste kandidaat blijft een beperkte productfeed-audit voor één klein web-/Shopping-bureau. De bestaande lokale checker verkleint de benodigde bouwinspanning. Een kale foutlijst heeft onvoldoende aangetoonde betaalwaarde: de te toetsen dienst is een menselijk gecontroleerde, begrijpelijke herstelkaart. Als gratis bestaande diagnostics de behoefte afdoende oplossen, stoppen we deze propositie.
+De route is verbreed: valideer een afgebakende website-/UX-dienst, een niet-gevoelige procesautomatisering en de bestaande feedpilot parallel op echte vraag. De [acquisitiepraktijktest](customer-acquisition-validation.md) bevat tien echte publieke vraagdossiers, maar nog geen bewezen geschikte kopers. Start bij een echte inboundaanvraag of toegestane introductie en bied eerst één klein bruikbaar voorbeeld.
+
+De onderstaande feedroute blijft één afzonderlijk experiment voor een klein web-/Shopping-bureau. De bestaande lokale checker verkleint de benodigde bouwinspanning. Een kale foutlijst heeft onvoldoende aangetoonde betaalwaarde: de te toetsen dienst is een menselijk gecontroleerde, begrijpelijke herstelkaart. Als gratis bestaande diagnostics de behoefte afdoende oplossen, stoppen we deze propositie.
 
 ### Stap 1 — Maak één voorstel verkoopgereed
 
@@ -98,7 +100,7 @@ Autonomie is geen globale aan/uit-knop. Iedere taak krijgt een niveau, scope, ge
 
 Niveau 4 heft de eigenaargrenzen niet op. Bindende contracten, gevoelige klantcommunicatie, uitgaven en de definitieve productoplevering blijven eigenaarbesluiten. Een budget is een bovengrens en geeft op zichzelf geen toestemming om geld uit te geven. Een afwijkend verzoek, klacht, contractwijziging, datalekrisico of onduidelijke bevoegdheid wordt gestopt en geëscaleerd.
 
-Het huidige systeem heeft alleen begrensde lokale modules. Het heeft nog geen werkende autonome acquisitie, e-mailagent, CRM, offerteketen of live commerciële uitvoering. De niveaus hierboven zijn doelarchitectuur en beleid, geen claim over bestaande functionaliteit.
+Het huidige systeem heeft begrensde lokale modules en een werkende eerste acquisitieketen: officiële discovery, minimale CRM, bronanalyse, concepten en eigenaarreview. Het heeft nog geen autonome verkoopkwalificatie, e-mailagent, bindende offerteketen of live commerciële uitvoering. De niveaus hierboven zijn doelarchitectuur en beleid, geen claim over bestaande functionaliteit.
 
 ## Modulaire multi-agentdoelarchitectuur
 

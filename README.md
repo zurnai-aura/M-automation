@@ -1,5 +1,18 @@
 # Income Automation Hub
 
+## Customer acquisition milestone
+
+The default page now discovers real published service requests through the official TED API and stores source evidence, qualification, contact rights, opt-outs, version-bound draft reviews, communication history and actual finances. It works without live AI. [Setup and boundaries](docs/customer-acquisition.md) · [10 real Belgian dossiers and three source-analysis samples](docs/customer-acquisition-validation.md). These are evidence-screened requests, not ten sales-qualified customers; no outreach or revenue is claimed.
+
+For the isolated persistent preview, with local MongoDB running:
+
+```sh
+npm run build
+PORT=3002 STORAGE=mongodb MONGODB_URI=mongodb://127.0.0.1:27017/income_hub_customer_acquisition npm start
+```
+
+Open [Customer Acquisition](http://127.0.0.1:3002/#acquisition). `npm run acquisition:validate` verifies this running local API and writes its private report under ignored `.local/`. Do not run two snapshot writers against the same database. No API keys, paid models or email connector are required for this workflow.
+
 Private business infrastructure for the owner: an AI company operating system intended to research opportunities, acquire suitable customers, deliver paid work and manage revenue, costs and maintenance. The internal platform/dashboard is not a SaaS product offered to customers. Vue 3/Vite + Express + optional MongoDB remain the foundation; surveys are one small independent experiment.
 
 **Current status:** working local portfolio, manually recorded real EUR cash/time/evidence, deterministic business review and a bounded productfeed CSV audit. The original survey dashboard remains a clearly labeled mock demo. No real revenue or customers are seeded. A backend OpenRouter gateway and an internal needs-to-pilot draft workflow are now available, with mock/free-only defaults, bounded requests, usage records and owner review. No paid AI, automatic prospect contact, live customer monitoring or external spending is enabled.

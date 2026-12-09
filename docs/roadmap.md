@@ -1,6 +1,6 @@
 # Roadmap — privaat AI-bedrijfsbesturingssysteem
 
-Bijgesteld op 8 december 2026. Het interne platform wordt private bedrijfsinfrastructuur die voor de eigenaar klanten helpt verwerven, opdrachten uitvoeren en inkomsten beheren. Het bedrijfsbesturingssysteem en zijn dashboard zijn geen SaaS-aanbod aan klanten. Zie de [bedrijfsstrategie](bedrijfsstrategie.md) voor de commerciële keten, agentrollen, vier autonomieniveaus en [kortste route naar de eerste klant](bedrijfsstrategie.md#kortste-realistische-route-naar-de-eerste-betalende-klant).
+Bijgesteld op 9 december 2026. Het interne platform wordt private bedrijfsinfrastructuur die voor de eigenaar klanten helpt verwerven, opdrachten uitvoeren en inkomsten beheren. We bewijzen eerst eigen acquisitie, levering en winst. Premium SaaS is een mogelijke latere commercialisatie, pas na afzonderlijke validatie. Zie de [bedrijfsstrategie](bedrijfsstrategie.md) voor de commerciële keten, agentrollen, vier autonomieniveaus en [kortste route naar de eerste klant](bedrijfsstrategie.md#kortste-realistische-route-naar-de-eerste-betalende-klant).
 
 Het [marktonderzoek naar vijftien proposities](marktonderzoek.md) blijft de onderbouwde hypotheselijst. Enquêtes blijven één klein [afzonderlijk experiment](inkomstenstrategie.md). Hun uitkomsten blokkeren geen van de onderstaande zakelijke stappen.
 
@@ -15,11 +15,25 @@ Het [marktonderzoek naar vijftien proposities](marktonderzoek.md) blijft de onde
 - [OpenRouter-fundament](ai-setup.md): backend-only sleutel, dynamische modellen/prijzen, verplicht free-only, mockstandaard, begrensde fallback, USD-token-/kostenregistratie, persistente limieten en noodstop.
 - Eerste ondersteunde Sales-workflow: geselecteerd behoeftebewijs → intern pilotconcept → versiegebonden eigenaarreview. Geen automatische verzending, overeenkomst of geldboeking. Negen rollen zijn configureerbaar; geen negen autonome agents gebouwd.
 
-Nog niet beschikbaar: autonoom leadonderzoek, e-mailuitvoering, CRM, commerciële contractuitvoering, volledige project-/leveringsworkflow, facturatieconnectoren of een autonoom opererende onderneming. De lokale module-uitvoerder blijft betaald/extern werk weigeren. De afzonderlijke AI-gateway mag alleen expliciet aangeleverde publieke/synthetische conceptcontext verwerken binnen zijn prijs-/privacybeleid. De strikte live gratis route is door providerprivacy beperkt; de ene geslaagde synthetische proef geeft geen productie- of klantdata-acquisitierechten.
+Nu ook beschikbaar: [Customer Acquisition Engine](customer-acquisition.md) met live TED-discovery, bronbewaring, minimale CRM, handmatige kwalificatie, contactvoorkeuren/opt-outs, hashgebonden conceptreview, tijd en koppeling aan het echte cashregister. De [praktijktest](customer-acquisition-validation.md) bevat tien echte dossiers en drie voorbeeldanalyses; nog geen tien verkoopgekwalificeerde klanten.
 
-## Fase 1 — Eén verkoopgereed aanbod, minimaal nieuwe techniek
+Nog niet beschikbaar: autonome verkoopkwalificatie, e-mailuitvoering, commerciële contractuitvoering, volledige project-/leveringsworkflow, facturatieconnectoren of een autonoom opererende onderneming. De lokale module-uitvoerder blijft betaald/extern werk weigeren. De afzonderlijke AI-gateway mag alleen expliciet aangeleverde publieke/synthetische conceptcontext verwerken binnen zijn prijs-/privacybeleid. De strikte live gratis route is door providerprivacy beperkt; de ene geslaagde synthetische proef geeft geen productie- of klantdata-acquisitierechten.
 
-**Doel:** een concrete beperkte dienst die we betrouwbaar kunnen aanbieden en leveren. Begin met de feed-herstelpilot; tenderbriefing en API-contractbewaking krijgen parallel alleen begrensd bewijswerk.
+## Actuele eerstvolgende mijlpaal — Eén geschikte koper en leverbare kleine dienst
+
+De acquisitieketen is gebouwd en met echte dossiers getest. TED is legaal herbruikbaar en toont vraag, maar de eerste dossiers zijn te specialistisch/breed voor directe solo-uitvoering. Behandel ze als onderzoek of mogelijke partnercontext, niet als verkoopklare leads.
+
+1. Beoordeel selectiecriteria en uitsluitingen; verwerp dossiers die capaciteit, ervaring of termijn overstijgen. Geen direct overheidscontract najagen zonder bewezen fit.
+2. Valideer parallel drie beperkte diensten: website-/UX-review of één flowconcept, niet-gevoelige procesautomatisering, en de bestaande feed-herstelpilot. De keuze volgt concrete klantvraag; €39 is geen platformbrede prijs.
+3. Gebruik één echte inboundaanvraag of toegestane introductie om behoefte, contactrechten en budget te bevestigen. Laat de eigenaar het persoonlijke concept beoordelen.
+4. Maak maximaal één gratis afgebakend voorbeeld per serieus dossier en meet menselijke voorbereiding, correcties en cashkosten. Geen ongevraagde volledige websites gratis bouwen.
+5. Leg de betaalde vervolgscope, acceptatie, leveringscapaciteit en volledige marge vast. Streef naar €10 ontvangen omzet en vervolgens positieve bijdrage na acquisitie-/leveringstijd.
+
+Geen nieuwe agentinfrastructuur of mailconnector vóór een echt acquisitieknelpunt. Geen ruimere privacy of betaald model zonder expliciet akkoord. De huidige deterministische workflow blijft de basis als AI niet beschikbaar is.
+
+## Afzonderlijk experiment — Feedpilot verkoopgereed maken
+
+**Doel:** dit bestaande experiment behouden naast website-/UX- en procesdiensten. De eerste betaler bepaalt welke propositie voorrang krijgt; enquêtes en feeds blokkeren andere diensten niet.
 
 1. Gebruik de begrensde behoefte→pilotconceptworkflow waar zij voorbereiding bespaart; maak vervolgens één eigenaar-gecontroleerd aanbodblad, voorbeeldherstelkaart, klantinvoercheck en acceptatiecriteria. Vergelijk met een deterministisch sjabloon voordat extra AI-stappen worden toegevoegd.
 2. Testprijs als aanname: €39 exclusief eventueel toepasselijke btw, voor één passende export van maximaal 200 rijen/12 KB, menselijke controle, herstelkaart en één verduidelijkingsronde.
@@ -41,7 +55,7 @@ Nog niet beschikbaar: autonoom leadonderzoek, e-mailuitvoering, CRM, commerciël
 - Begrijp de huidige werkwijze, bestaande gratis tools en het resterende probleem vóór een offerte. Geen respons als koopintentie tellen.
 - Bereid één afgebakende offerte en projectplan voor. Eigenaar blijft verantwoordelijk voor bindende voorwaarden, toezeggingen en prijsafwijkingen.
 
-**Eerste technische ondersteuning:** voeg alleen waar handmatige coördinatie tekortschiet minimale lead-/gespreks-/voorkeurrecords, concepten en een approvallog toe. Een volledige CRM-suite of agentzwerm is geen voorwaarde om een klant te spreken.
+**Technische ondersteuning beschikbaar:** de minimale CRM, kanaalrechten, opt-outs, communicatiehistorie en conceptreview zijn nu geïmplementeerd. Gebruik deze voor echte gesprekken; bouw geen grotere CRM-suite of agentzwerm zonder gemeten knelpunt.
 
 **Autonomie:** ondersteund. Een eerste e-mailconnector wordt pas gekozen en gebouwd bij geautoriseerde toegang en een concrete te verzenden actie. Eerst concept/goedkeuring, geen autonome sequence.
 

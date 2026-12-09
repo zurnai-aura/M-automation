@@ -17,6 +17,7 @@
     "test": "npm run test --workspace apps/api",
     "check": "npm test && npm run build",
     "test:mongo": "node --env-file-if-exists=.env --test apps/api/test/mongo.integration.js",
-    "ai:verify": "node --env-file-if-exists=.env scripts/verify-ai.mjs"
+    "ai:verify": "node --env-file-if-exists=.env scripts/verify-ai.mjs",
+    "acquisition:validate": "node scripts/validate-acquisition.mjs"
   }
 }
