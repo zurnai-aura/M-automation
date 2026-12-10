@@ -1,5 +1,10 @@
 # Income Automation Hub
 
+Codex development uses a project-local [RTK workflow](docs/rtk.md) for compact
+terminal output. Run `node scripts/install-rtk.mjs` once on a new macOS checkout;
+the binary and history stay under ignored `.local/`. No application dependency,
+global Codex hook or OpenRouter change is involved.
+
 ## Customer acquisition milestone
 
 The default page now discovers real published service requests through the official TED API and stores source evidence, qualification, contact rights, opt-outs, version-bound draft reviews, communication history and actual finances. It works without live AI. [Setup and boundaries](docs/customer-acquisition.md) · [10 real Belgian dossiers and three source-analysis samples](docs/customer-acquisition-validation.md). These are evidence-screened requests, not ten sales-qualified customers; no outreach or revenue is claimed.
