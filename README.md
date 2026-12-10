@@ -10,15 +10,33 @@ terminal output. Run `node scripts/install-rtk.mjs` once on a new macOS checkout
 the binary and history stay under ignored `.local/`. No application dependency,
 global Codex hook or OpenRouter change is involved.
 
+## Production Engine and secure local database
+
+The first production workflow creates a real, dependency-free four-page website from a synthetic brief, using approved AI tool calls, restricted filesystem writes, OS-isolated builds/tests, local Git checkpoints, private previews and exact-artifact owner approval. It is a **structured website compiler**, not an arbitrary autonomous coding agent. [Setup, security and boundaries](docs/production-engine.md) · [Experiment results](docs/production-validation.md).
+
+On the existing macOS workstation, the application now uses a separate **TLS + SCRAM-authenticated MongoDB** on port 27018 with a single-database application role. The 21 acquisition leads were migrated. The previous MongoDB instance contains unrelated data and was not modified; its old copy remains unauthenticated. [Database operations](docs/secure-database.md).
+
+```sh
+npm run db:setup-secure
+# After reading docs/production-engine.md and explicitly enabling its local flags:
+npm run dev
+# In another terminal, with the local API and approved model running:
+npm run production:experiment
+npm run production:experiment -- --revision
+```
+
+Open [Production](http://localhost:5173/#production). No outreach, public deployment or commercial service launch is authorized by a successful experiment.
+
 ## Customer acquisition milestone
 
-The default page now discovers real published service requests through the official TED API and stores source evidence, qualification, contact rights, opt-outs, version-bound draft reviews, communication history and actual finances. It works without live AI. [Setup and boundaries](docs/customer-acquisition.md) · [10 real Belgian dossiers and three source-analysis samples](docs/customer-acquisition-validation.md). These are evidence-screened requests, not ten sales-qualified customers; no outreach or revenue is claimed.
+The acquisition page discovers real published service requests through the official TED API and stores source evidence, qualification, contact rights, opt-outs, version-bound draft reviews, communication history and actual finances. It works without live AI. [Setup and boundaries](docs/customer-acquisition.md) · [10 real Belgian dossiers and three source-analysis samples](docs/customer-acquisition-validation.md). These are evidence-screened requests, not ten sales-qualified customers; no outreach or revenue is claimed.
 
 For the isolated persistent preview, with local MongoDB running:
 
 ```sh
 npm run build
-PORT=3002 STORAGE=mongodb MONGODB_URI=mongodb://127.0.0.1:27017/income_hub_customer_acquisition npm start
+PORT=3002 npm start
+# Uses the authenticated database configuration in .env; stop the dev API first.
 ```
 
 Open [Customer Acquisition](http://127.0.0.1:3002/#acquisition). `npm run acquisition:validate` verifies this running local API and writes its private report under ignored `.local/`. Do not run two snapshot writers against the same database. No API keys, paid models or email connector are required for this workflow.

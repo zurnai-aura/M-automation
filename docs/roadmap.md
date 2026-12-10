@@ -19,19 +19,29 @@ Nu ook beschikbaar: [Customer Acquisition Engine](customer-acquisition.md) met l
 
 Nog niet beschikbaar: autonome verkoopkwalificatie, e-mailuitvoering, commerciële contractuitvoering, volledige project-/leveringsworkflow, facturatieconnectoren of een autonoom opererende onderneming. De lokale module-uitvoerder blijft betaald/extern werk weigeren. De afzonderlijke AI-gateway mag alleen expliciet aangeleverde publieke/synthetische conceptcontext verwerken binnen zijn prijs-/privacybeleid. De strikte live gratis route is door providerprivacy beperkt; de ene geslaagde synthetische proef geeft geen productie- of klantdata-acquisitierechten.
 
-## Actuele eerstvolgende mijlpaal — Eén geschikte koper en leverbare kleine dienst
+## Actuele technische prioriteit — Productie en projectuitvoering
 
-Op 10 december is [een aparte shortlist van tien kleine Belgische zaken](belgian-small-business-prospects.md) onderzocht en in de CRM gezet. De eerste drie onderzoeksprioriteiten zijn Pannenbakkershof (PDF-bestelstappen), JDH Houtbouwers (website in opbouw) en De Musette (zelf benoemde no-shows). Er is bronbewijs voor deze signalen, nog geen bevestigde betaalvraag. Eerst één toegestaan behoeftegesprek, dan hoogstens één klein privévoorbeeld en een afgebakende betaalde pilot. Artisan en Bruno Degand hebben al platforms/leveranciers: geen duplicaatoplossing bouwen.
+Bijgesteld op 10 december 2026: acquisitie en productie lopen parallel. De eerstvolgende technische investering is aantoonbare leveringscapaciteit, geen volledig dashboard of negen-agentenplatform. Per dienst geldt een afzonderlijke commerciële poort: bewezen uitvoeringskwaliteit, realistische marge en expliciete lanceringstoestemming van de eigenaar.
 
-De acquisitieketen is gebouwd en met echte dossiers getest. TED is legaal herbruikbaar en toont vraag, maar de eerste dossiers zijn te specialistisch/breed voor directe solo-uitvoering. Behandel ze als onderzoek of mogelijke partnercontext, niet als verkoopklare leads.
+**Eerste verticale workflow:** fictieve kleine groenstudio → gevalideerde briefing → begrensde modelselectie/tool call → werkelijk bronbestand → vaste compiler → vier werkende pagina’s → geïsoleerde build/tests → lokaal Git-checkpoint → privépreview → feedback/revisie → hashgebonden eigenaarreview → bronexport. Zie [productie-engine](production-engine.md) en [gemeten praktijkproef](production-validation.md).
 
-1. Beoordeel selectiecriteria en uitsluitingen; verwerp dossiers die capaciteit, ervaring of termijn overstijgen. Geen direct overheidscontract najagen zonder bewezen fit.
-2. Valideer parallel drie beperkte diensten: website-/UX-review of één flowconcept, niet-gevoelige procesautomatisering, en de bestaande feed-herstelpilot. De keuze volgt concrete klantvraag; €39 is geen platformbrede prijs.
-3. Gebruik één echte inboundaanvraag of toegestane introductie om behoefte, contactrechten en budget te bevestigen. Laat de eigenaar het persoonlijke concept beoordelen.
-4. Maak maximaal één gratis afgebakend voorbeeld per serieus dossier en meet menselijke voorbereiding, correcties en cashkosten. Geen ongevraagde volledige websites gratis bouwen.
-5. Leg de betaalde vervolgscope, acceptatie, leveringscapaciteit en volledige marge vast. Streef naar €10 ontvangen omzet en vervolgens positieve bijdrage na acquisitie-/leveringstijd.
+1. Bewijs de beperkte templategestuurde websiteworkflow. Meet API-kosten, tokens, uitvoering, mislukte pogingen, menselijke correcties, mobiel gedrag en revisies; beoordeel kritisch tegen klantverwachtingen.
+2. Los concrete leveringsgaten op: echte contactafhandeling in een afzonderlijk goedgekeurde omgeving, klantcontent/beeldrechten, juridische tekst, acceptatiecriteria en hosting-/onderhoudsafspraken. Geen volledige websites verkopen zolang deze niet betrouwbaar leverbaar zijn.
+3. Breid pas daarna uitvoering uit naar vrijere codebestanden, met container/VM-isolatie, versiegebonden dependencygoedkeuring, resourcequota, allowlistnetwerk en onafhankelijke browser-QA. macOS sandbox-exec is verouderd en alleen een beperkte lokale tussenstap.
+4. Bewaar echte projectcontext, eisen, taken, revisies, testbewijzen en kosten in de gedeelde infrastructuur. Geen automatisch opnieuw starten na een crash of onzekere providerkosten.
+5. Behoud eigenaarcontrole over uitgaven, bindingen, gevoelig klantcontact, definitieve oplevering en commerciële lancering. Een interne bronexport is geen verkooptoestemming.
 
-Geen nieuwe agentinfrastructuur of mailconnector vóór een echt acquisitieknelpunt. Geen ruimere privacy of betaald model zonder expliciet akkoord. De huidige deterministische workflow blijft de basis als AI niet beschikbaar is.
+**Database:** aparte loopback MongoDB met TLS, SCRAM-SHA-256, aparte eigenaar-/appaccounts en beperkte approl; bestaande CRM gemigreerd. Oude broninstance niet stilzwijgend wijzigen omdat daar andere databases staan. Volgende beveiligingsstappen: versleutelde off-device backups + herstelproef, certificaatrotatie, toegangsbeheer vóór enige externe beschikbaarheid, en vervanging van één snapshot door genormaliseerde, transactionele opslag vóór meerdere workers.
+
+## Parallel — Klantacquisitie en dienstvalidatie
+
+De [tien onderzochte kleine Belgische zaken](belgian-small-business-prospects.md) blijven echte onderzoeksdossiers, zonder bevestigde betaalvraag of verleende contactrechten. TED blijft een vraag-/partnerbron; specialistische overheidsopdrachten zijn geen automatische solo-verkoopkansen.
+
+- Blijf behoeftebewijs, kanaalrechten, opt-outs, kwalificatie en gepersonaliseerde concepten verbeteren. Geen automatische berichten.
+- Valideer website-/UX-diensten, niet-gevoelige procesautomatisering en de bestaande feedpilot afzonderlijk. Beloof uitsluitend het deel dat wij aantoonbaar kunnen leveren.
+- Gebruik inbound of een toegestane introductie om behoefte, budget en acceptatie te bevestigen. Laat de eigenaar ontvanger, bericht en kanaal goedkeuren.
+- Start verkoop van één dienst zodra de productiepoort én expliciete eigenaarstoestemming zijn vastgelegd; wacht niet op alle toekomstige modules.
+- Meet ontvangen omzet en volledige voorbereiding/levering/kosten. Geen fictieve omzet, klantresultaten of referenties.
 
 ## Afzonderlijk experiment — Feedpilot verkoopgereed maken
 

@@ -3,12 +3,14 @@ import { ref, computed, onMounted, onUnmounted } from "vue";
 import Icon from "./components/Icon.vue";
 import PortfolioView from "./components/PortfolioView.vue";
 import AIManagement from "./components/AIManagement.vue";
+import ProductionView from "./components/ProductionView.vue";
 import AcquisitionView from "./components/AcquisitionView.vue";
 import PlatformMark from "./components/PlatformMark.vue";
 import EarningsChart from "./components/EarningsChart.vue";
 import OpportunityTable from "./components/OpportunityTable.vue";
 import { request } from "./api.js";
 const nav = [
+  { id: "production", name: "Productie", icon: "bolt" },
   { id: "acquisition", name: "Klantacquisitie", icon: "search" },
   { id: "portfolio", name: "Inkomstenportfolio", icon: "layers" },
   { id: "ai", name: "AI-beheer", icon: "bolt" },
@@ -22,7 +24,7 @@ const nav = [
 const readPage = () =>
   nav.some((n) => n.id === location.hash.slice(1))
     ? location.hash.slice(1)
-    : "acquisition";
+    : "production";
 const page = ref(readPage());
 const workspace = ref(null),
   loading = ref(true),
@@ -306,7 +308,7 @@ onUnmounted(() => {
           ><span class="demo-tag"
             ><span></span
             >{{
-              ["portfolio", "ai", "acquisition"].includes(page)
+              ["portfolio", "ai", "acquisition", "production"].includes(page)
                 ? "Private workspace"
                 : "Survey demo"
             }}</span
@@ -356,6 +358,7 @@ onUnmounted(() => {
         </div>
         <PortfolioView v-else-if="page === 'portfolio'" />
         <AIManagement v-else-if="page === 'ai'" />
+        <ProductionView v-else-if="page === 'production'" />
         <AcquisitionView v-else-if="page === 'acquisition'" />
         <template v-else-if="workspace">
           <div class="page-heading">

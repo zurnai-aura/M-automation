@@ -145,7 +145,16 @@ export class OpenRouterProvider {
           : "Read-only account credits; no top-up or purchase is performed.",
     };
   }
-  async complete({ model, messages, maxTokens, signal }) {
+  async complete({ model, messages, maxTokens, signal, tools, toolChoice }) {
+    if (
+      tools &&
+      (!model.isFree || !model.supportedParameters?.includes("tools"))
+    )
+      throw new ProviderError(
+        409,
+        "Model does not support verified free tool calling",
+        false,
+      );
     const result = await this.json("/chat/completions", {
       signal,
       body: {
@@ -153,6 +162,7 @@ export class OpenRouterProvider {
         messages,
         max_tokens: Math.min(maxTokens, model.maxCompletionTokens || maxTokens),
         stream: false,
+        ...(tools ? { tools, tool_choice: toolChoice || "auto" } : {}),
         provider: {
           allow_fallbacks: false,
           require_parameters: true,
@@ -160,7 +170,7 @@ export class OpenRouterProvider {
           zdr: true,
           max_price: { prompt: 0, completion: 0, request: 0, image: 0 },
         },
-        // No tools, search plugins, model routers, BYOK or server-side agent loops.
+        // Only explicitly supplied engine-owned tools; no hosted tools/search/BYOK.
       },
       maxBytes: 200000,
     });
@@ -188,6 +198,9 @@ export class OpenRouterProvider {
       );
     return {
       content: typeof content === "string" ? content : "",
+      ...(tools
+        ? { toolCalls: result.choices?.[0]?.message?.tool_calls || [] }
+        : {}),
       providerRequestId:
         typeof result.id === "string" ? result.id.slice(0, 200) : null,
       reportedModel:

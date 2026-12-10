@@ -89,3 +89,14 @@ All routes retain the local-only access, origin and JSON-body restrictions. `GET
 Discovery has a ten-search UTC daily limit and a one-minute cooldown, reserved before the network call. No automatic retries. Procedure deduplication retains owner fields, while an updated official source invalidates old qualification and drafts. Region filtering uses NUTS place of performance; language chooses an available source rendering and does not certify contact preference. A date-only deadline is treated conservatively: same-day/unknown dates are not imported as open leads.
 
 See [setup, privacy, contact rules and limits](customer-acquisition.md). There is no send endpoint, no automatic approval, no mailbox ingestion and no paid AI bypass.
+
+## Production (synthetic only)
+
+- `GET /api/production`: projects, runs, private preview links, limits and synthetic brief.
+- `POST /api/production/projects`: `{brief, requestId}` (brief optional), queues one bounded real execution; requires enabled production and authenticated MongoDB.
+- `POST /api/production/projects/:id/revise`: `{feedback, cta?, requestId}`; new immutable revision, previous approval revoked.
+- `POST /api/production/stop`: `{stopped, reason}`; immediate cancellation signal to active production run.
+- `POST /api/production/projects/:id/review`: `{decision: approved|rejected, manifestHash, note}`; exact tested artifact only, owner action.
+- `GET /api/production/projects/:id/source`: JSON source bundle of all delivered files, only after owner approval and rehash. No commercial launch permission.
+
+Queued execution returns 202; poll the overview. The separate loopback preview on 4310 exposes only a capability-protected fixed file list and has no API, uploads or email sending. See [production boundaries](production-engine.md).

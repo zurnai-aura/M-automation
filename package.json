@@ -18,6 +18,9 @@
     "check": "npm test && npm run build",
     "test:mongo": "node --env-file-if-exists=.env --test apps/api/test/mongo.integration.js",
     "ai:verify": "node --env-file-if-exists=.env scripts/verify-ai.mjs",
-    "acquisition:validate": "node scripts/validate-acquisition.mjs"
+    "acquisition:validate": "node scripts/validate-acquisition.mjs",
+    "db:setup-secure": "node scripts/setup-secure-db.mjs",
+    "production:experiment": "node scripts/production-experiment.mjs",
+    "db:verify": "node --env-file-if-exists=.env scripts/verify-secure-db.mjs"
   }
 }

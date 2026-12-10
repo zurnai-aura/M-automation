@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { aiRouter } from "./ai.js";
+import { productionRouter } from "./production.js";
 import { acquisitionRouter } from "./acquisition.js";
 import { portfolioRouter } from "./portfolio.js";
 import { HttpError } from "../middleware/errors.js";
@@ -17,13 +18,14 @@ function onlyKeys(body, keys) {
 export function apiRouter(store, engine, config) {
   const router = Router();
   router.use(aiRouter(store, config));
+  router.use(productionRouter(store, config));
   router.use(acquisitionRouter(store, config));
   router.use(portfolioRouter(store, engine, config));
   router.get("/health", (req, res) =>
     res.json({ status: "ok", mode: "mock", storage: config.storage }),
   );
   router.get("/workspace", (req, res) => {
-    const { portfolio, ai, acquisition, ...state } = store.read();
+    const { portfolio, ai, acquisition, production, ...state } = store.read();
     res.json({
       ...state,
       summary: summarize(state),
