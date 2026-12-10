@@ -21,6 +21,8 @@ Nog niet beschikbaar: autonome verkoopkwalificatie, e-mailuitvoering, commercië
 
 ## Actuele eerstvolgende mijlpaal — Eén geschikte koper en leverbare kleine dienst
 
+Op 10 december is [een aparte shortlist van tien kleine Belgische zaken](belgian-small-business-prospects.md) onderzocht en in de CRM gezet. De eerste drie onderzoeksprioriteiten zijn Pannenbakkershof (PDF-bestelstappen), JDH Houtbouwers (website in opbouw) en De Musette (zelf benoemde no-shows). Er is bronbewijs voor deze signalen, nog geen bevestigde betaalvraag. Eerst één toegestaan behoeftegesprek, dan hoogstens één klein privévoorbeeld en een afgebakende betaalde pilot. Artisan en Bruno Degand hebben al platforms/leveranciers: geen duplicaatoplossing bouwen.
+
 De acquisitieketen is gebouwd en met echte dossiers getest. TED is legaal herbruikbaar en toont vraag, maar de eerste dossiers zijn te specialistisch/breed voor directe solo-uitvoering. Behandel ze als onderzoek of mogelijke partnercontext, niet als verkoopklare leads.
 
 1. Beoordeel selectiecriteria en uitsluitingen; verwerp dossiers die capaciteit, ervaring of termijn overstijgen. Geen direct overheidscontract najagen zonder bewezen fit.

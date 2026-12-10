@@ -1,0 +1,335 @@
+{
+  "asOf": "2026-12-10",
+  "method": "Handmatig brononderzoek op eigen bedrijfswebsites; geen bulkcrawl, ingevulde formulieren, klantdata of AI-provider gebruikt.",
+  "limitations": [
+    "Een geobserveerd knelpunt is geen bevestigde koopintentie of ontvangen opdracht.",
+    "Kleinschaligheid is gebaseerd op eigen team-/zaakbeschrijving; wettelijke kmo-status, personeel, omzet en beslisbevoegdheid zijn niet onafhankelijk geverifieerd.",
+    "Contactpagina's zijn vindplaatsen, geen bewezen toestemming voor commerciële berichten.",
+    "Prijzen en uren zijn onze ongevalideerde hypotheses voor afgebakend deelwerk op bestaande systemen, exclusief btw en eventuele platformkosten."
+  ],
+  "labourAssumptionCentsPerHour": 2500,
+  "prospects": [
+    {
+      "rank": 1,
+      "companyName": "Pannenbakkershof",
+      "city": "Bree",
+      "website": "https://www.pannenbakkershof.be/",
+      "country": "BE",
+      "language": "nl",
+      "serviceId": "automation",
+      "sourceUrl": "https://www.pannenbakkershof.be/producten/",
+      "additionalSources": [
+        "https://www.pannenbakkershof.be/wp-content/uploads/2020/11/bestellijst-hoevewinkel.pdf",
+        "https://www.pannenbakkershof.be/over-ons/"
+      ],
+      "sizeEvidence": "Eigen site beschrijft een hoevewinkel ontstaan uit aan-huisverkoop van eigen aardappelen, met één winkeladres in Bree; personeelsaantal onbekend.",
+      "facts": [
+        "De productenpagina verwijst voor bestellen naar een invulbare PDF die per e-mail moet worden teruggestuurd.",
+        "De nog gekoppelde PDF instrueert de klant het bestand eerst op te slaan en in Adobe Acrobat Reader in te vullen."
+      ],
+      "evidenceStrength": "Concreet aantoonbare download-invul-terugmailflow; geen bewezen aantal fouten of verloren orders.",
+      "hypothesis": "Een mobiel aanvraagformulier kan de bestandstappen wegnemen en bestellingen vollediger in dezelfde mailbox afleveren.",
+      "offer": {
+        "scope": "Eén aanvraagformulier voor maximaal tien producten met aantallen, afhaalmoment en ontvangstmelding; definitieve bevestiging blijft bij de winkel.",
+        "priceCents": [19900, 29900],
+        "deliveryHours": [3, 5],
+        "acquisitionAndReviewHours": [1, 2],
+        "cashCostCents": [0, 1000],
+        "freeSample": "Maximaal 30 minuten: klikbare veldindeling met lege voorbeeldvelden, zonder verzending of echte persoonsgegevens."
+      },
+      "validationQuestion": "Hoeveel PDF-bestellingen komen per week binnen, hoeveel zijn onvolledig en wilt u het mailkanaal behouden?",
+      "counterEvidence": "De PDF staat onder een pad uit 2020; huidige koppeling is gevonden, maar actuele productprijzen en werkelijk gebruik moeten worden bevestigd. Een bestaand WordPress-formulier kan al volstaan.",
+      "contactPage": "https://www.pannenbakkershof.be/",
+      "nextAction": "Eigenaar laat via een toegestane introductie eerst huidig gebruik en knelpunt bevestigen; bied pas dan het beperkte formulier aan."
+    },
+    {
+      "rank": 2,
+      "companyName": "JDH Houtbouwers",
+      "city": "Aalter",
+      "website": "https://www.jdh.be/",
+      "country": "BE",
+      "language": "nl",
+      "serviceId": "website",
+      "sourceUrl": "https://www.jdh.be/",
+      "additionalSources": [],
+      "sizeEvidence": "De eigen site presenteert één ambachtsman met naam, vier diensten en één Aalter-adres; aantal werknemers onbekend.",
+      "facts": [
+        "De homepage toont prominent dat de website in opbouw is en coming soon.",
+        "Dezelfde pagina noemt al vier concrete diensten en openbare contactgegevens."
+      ],
+      "evidenceStrength": "Zichtbare onvoltooide publieke presentatie; geen bewijs van gemiste aanvragen.",
+      "hypothesis": "Een afgewerkte diensten-/realisatiepagina kan beter tonen welk werk de zaak al levert.",
+      "offer": {
+        "scope": "Bestaande homepage afwerken met vier dienstblokken, maximaal drie door de eigenaar aangeleverde projecten en een duidelijke contactactie; geen nieuw platform of hostingmigratie.",
+        "priceCents": [19900, 34900],
+        "deliveryHours": [3, 6],
+        "acquisitionAndReviewHours": [1, 2],
+        "cashCostCents": [0, 1000],
+        "freeSample": "Maximaal 30 minuten: private wireframe van de bovenste homepagehelft met tijdelijke beeldvlakken, geen gekopieerde foto's."
+      },
+      "validationQuestion": "Is er al een webbouwer ingepland en ontbreekt vooral tijd, tekst of goedgekeurd beeldmateriaal?",
+      "counterEvidence": "In opbouw kan betekenen dat het project al aan een andere partij is gegund. Bij bestaande planning geen dubbele website verkopen.",
+      "contactPage": "https://www.jdh.be/",
+      "nextAction": "Controleer eerst of het werk al uitbesteed is. Zo niet, vraag toestemming om één beperkt privéconcept te tonen."
+    },
+    {
+      "rank": 3,
+      "companyName": "De Musette",
+      "city": "Dranouter, Heuvelland",
+      "website": "https://www.demusette.be/",
+      "country": "BE",
+      "language": "nl",
+      "serviceId": "automation",
+      "sourceUrl": "https://www.demusette.be/",
+      "additionalSources": ["https://www.demusette.be/contact/"],
+      "sizeEvidence": "Eigen site noemt twee uitbaters en een binnencapaciteit van 35 personen; er is ook een terras en aparte private-diningruimte.",
+      "facts": [
+        "De kleine lettertjes melden expliciet veel no-shows en een termijn waarna een tafel kan worden vrijgegeven.",
+        "Er staat al een online reservatieformulier; voor dezelfde dag geldt telefonisch reserveren."
+      ],
+      "evidenceStrength": "Expliciet door de zaak benoemd operationeel probleem plus bestaande formulierflow.",
+      "hypothesis": "Een duidelijke bevestiging en herinnering voor door de uitbater aanvaarde boekingen kan de communicatie verbeteren; effect op no-shows is onbewezen.",
+      "offer": {
+        "scope": "Bestaande bevestigingsflow controleren en één e-mailherinnering met eenvoudige annuleringsinstructie instellen waar het bestaande systeem dat ondersteunt; alleen bevestigde boekingen, geen automatische tafeltoewijzing.",
+        "priceCents": [14900, 24900],
+        "deliveryHours": [2, 4],
+        "acquisitionAndReviewHours": [1, 2],
+        "cashCostCents": [0, 1000],
+        "freeSample": "Maximaal 30 minuten: voorbeeld van ontvangst, echte bevestiging en herinnering als drie onderscheiden toestanden; geen berichten versturen."
+      },
+      "validationQuestion": "Hoe worden reserveringen nu bevestigd en welke herinneringen zijn al actief?",
+      "counterEvidence": "Het formulier kan achter de schermen al automatische herinneringen hebben. No-shows kunnen oorzaken hebben die een nieuwe e-mail niet oplost. Geen reductiepercentage beloven.",
+      "contactPage": "https://www.demusette.be/contact/",
+      "nextAction": "Eerst de huidige bevestiging laten demonstreren, vervolgens alleen een ontbrekende kleine instelling of flow aanbieden."
+    },
+    {
+      "rank": 4,
+      "companyName": "SUD SUD Bistro",
+      "city": "Leuven",
+      "website": "https://www.sudsud.be/nl",
+      "country": "BE",
+      "language": "nl",
+      "serviceId": "automation",
+      "sourceUrl": "https://www.sudsud.be/nl",
+      "additionalSources": [
+        "https://www.sudsud.be/nl/contact/contactformulier"
+      ],
+      "sizeEvidence": "Eigen site presenteert een lokale bistro op één Leuvens adres; eventuele groepsstructuur en personeelsaantal zijn niet geverifieerd.",
+      "facts": [
+        "De homepage meldt dat de telefoon tijdens drukke pieken mogelijk niet wordt opgenomen.",
+        "Takeaway wordt een dag vooraf per mail besteld met datum, uur en telefoonnummer.",
+        "De contactpagina staat tafelreservaties uitdrukkelijk alleen telefonisch toe."
+      ],
+      "evidenceStrength": "Expliciete bereikbaarheidfrictie; gestructureerd takeaway-invoerpad als afzonderlijke te toetsen kans.",
+      "hypothesis": "Een kleine takeaway-aanvraagflow kan de bestaande mailinstructie verduidelijken; dit bewijst niet dat de zaak online tafelboekingen wil.",
+      "offer": {
+        "scope": "Eén bestaande takeaway-pagina met een kort formulier en duidelijke ontvangststatus; geen wijziging van telefoon-only tafelreservaties en geen webshop.",
+        "priceCents": [14900, 24900],
+        "deliveryHours": [2, 4],
+        "acquisitionAndReviewHours": [1, 2],
+        "cashCostCents": [0, 1000],
+        "freeSample": "Eén pagina veldindeling voor afhaaldatum, uur en bestelling, zonder live-inzending."
+      },
+      "validationQuestion": "Is het gewenste probleem gemiste reserveringscalls, onvolledige takeaway-mails of geen van beide?",
+      "counterEvidence": "De zaak hanteert bewust telefoon-only reserveren. Webhero is al de websiteleverancier; een ingebouwd formulier kan zonder nieuw maatwerk worden geconfigureerd.",
+      "contactPage": "https://www.sudsud.be/nl/contact/contactformulier",
+      "nextAction": "Vraag eerst welke werkwijze ze willen behouden en of hun bestaande leverancier dit al kan oplossen; geen reserveringsformulier ongevraagd voorstellen."
+    },
+    {
+      "rank": 5,
+      "companyName": "Tijdok Visrestaurant",
+      "city": "Zeebrugge",
+      "website": "https://www.tijdok.be/",
+      "country": "BE",
+      "language": "nl",
+      "serviceId": "automation",
+      "sourceUrl": "https://www.tijdok.be/gallery",
+      "additionalSources": ["https://www.tijdok.be/"],
+      "sizeEvidence": "Eigen site beschrijft een familiezaak met chef, dochter en gastvrouw/gastheer; exacte teamgrootte onbekend.",
+      "facts": [
+        "De afhaalpagina laat klanten een feestdagenformulier invullen en terugmailen; een download wordt aangeboden.",
+        "Dezelfde pagina verwijst expliciet naar afhaalgerechten 2026.",
+        "De homepage vermeldt een actieve afhaalperiode voor 24 en 31 december 2026."
+      ],
+      "evidenceStrength": "Actueel zichtbaar bestands-/mailproces met seizoensgebonden deadline.",
+      "hypothesis": "Een mobiel formulier kan bestandsstappen vervangen, mits productkeuzes, uiterste besteldatum en afhaalmoment door de zaak worden goedgekeurd.",
+      "offer": {
+        "scope": "Eén beperkt afhaalaanvraagformulier voor maximaal tien vaste keuzes met heldere afhaalvelden en mailoverzicht; bestaande PDF/mail blijft als alternatief, geen betaling of voorraadkoppeling.",
+        "priceCents": [19900, 34900],
+        "deliveryHours": [3, 6],
+        "acquisitionAndReviewHours": [1, 2],
+        "cashCostCents": [0, 1000],
+        "freeSample": "Mobiele veldindeling voor één afhaalmenu; geen echte orders, geen overgenomen menuprijzen zonder controle."
+      },
+      "validationQuestion": "Hoeveel orders moeten worden overgenomen en is er nog ruimte voor een kleine wijziging vóór de feestdrukte?",
+      "counterEvidence": "December is operationeel gevoelig. Bij tijdsdruk niet live omschakelen; proef na de feestperiode of met niet-live preview. De PDF zelf was niet via de onderzoekstool toegankelijk; de gekoppelde instructies zijn wel gelezen.",
+      "contactPage": "https://www.tijdok.be/",
+      "nextAction": "Eerst timing en ordervolume laten bevestigen. Geen urgente herbouw verkopen of bestaand bestelproces onderbreken."
+    },
+    {
+      "rank": 6,
+      "companyName": "Home Projects bv",
+      "city": "Tielen",
+      "website": "https://homeprojectsbv.be/",
+      "country": "BE",
+      "language": "nl",
+      "serviceId": "website",
+      "sourceUrl": "https://homeprojectsbv.be/woonprojecten/",
+      "additionalSources": ["https://homeprojectsbv.be/over-ons/"],
+      "sizeEvidence": "De eigen over-ons-pagina noemt expliciet een team van drie vakmensen en een atelier in Tielen.",
+      "facts": [
+        "Het blok Projecten in opbouw meldt dat meer informatie over dit segment van de website nog volgt.",
+        "Voor interesse in toekomstige woonprojecten vraagt de pagina om te mailen of bellen waarna persoonlijke opvolging volgt."
+      ],
+      "evidenceStrength": "Expliciet onvoltooid inhoudsblok en handmatige interesse-opvolging; geen bewijs dat nieuwe publiceerbare projecten beschikbaar zijn.",
+      "hypothesis": "Een afgewerkt informatiestuk met één duidelijke interesseactie kan de pagina bruikbaarder maken zonder nieuwe vastgoedsoftware.",
+      "offer": {
+        "scope": "Eén bestaand woonprojectenblok afwerken met door de eigenaar goedgekeurde informatie en een duidelijke aanvraagactie; geen listingsysteem, marketingsequence of hypotheek-/prijsadvies.",
+        "priceCents": [9900, 19900],
+        "deliveryHours": [1, 3],
+        "acquisitionAndReviewHours": [1, 2],
+        "cashCostCents": [0, 500],
+        "freeSample": "Tekst-/structuurvoorstel van één blok met expliciete tijdelijke placeholders."
+      },
+      "validationQuestion": "Zijn er al projecten die publiek mogen worden getoond en wie onderhoudt deze pagina?",
+      "counterEvidence": "Als het aanbod nog niet bestaat is terughoudendheid correct en valt de opdracht weg. De site kan al door een vaste webpartner worden beheerd.",
+      "contactPage": "https://homeprojectsbv.be/contact/",
+      "nextAction": "Controleer beschikbaarheid van publiceerbare inhoud en bestaande onderhoudsafspraken vóór een prijsvoorstel."
+    },
+    {
+      "rank": 7,
+      "companyName": "Restaurant M-Eat",
+      "city": "Sint-Martens-Latem",
+      "website": "https://www.m-eat.be/",
+      "country": "BE",
+      "language": "nl",
+      "serviceId": "automation",
+      "sourceUrl": "https://www.m-eat.be/contact",
+      "additionalSources": ["https://www.m-eat.be/over-ons"],
+      "sizeEvidence": "Eigen site presenteert één lokaal à-la-carterestaurant; werknemersaantal en eigenaarsstructuur onbekend.",
+      "facts": [
+        "Vanaf negen personen vraagt het restaurant vooraf de bestelling door te geven om wachttijden te beperken.",
+        "Dezelfde instructie beperkt de keuze tot maximaal vier verschillende gerechten of het M-Eat Menu.",
+        "Tafelreservaties worden alleen telefonisch of via WhatsApp aanvaard."
+      ],
+      "evidenceStrength": "Expliciet benoemde wachttijd en concrete vooraf te verzamelen informatie.",
+      "hypothesis": "Een groepsbestellijst kan porties optellen en de vier-gerechtengrens verduidelijken na een reeds aanvaarde reservering.",
+      "offer": {
+        "scope": "Eén eenvoudig groepsmenu-overzicht voor een bevestigde groep met aantallen en maximaal vier gerechtkeuzes; uitvoer naar bestaande mail/WhatsApp, geen automatische boeking of medische/allergieprofielen.",
+        "priceCents": [14900, 24900],
+        "deliveryHours": [2, 4],
+        "acquisitionAndReviewHours": [1, 2],
+        "cashCostCents": [0, 1000],
+        "freeSample": "Voorbeeld met lege gerechtvelden en automatische totaaltelling, geen echte groepsleden."
+      },
+      "validationQuestion": "Kost het verzamelen en optellen van groepskeuzes nu merkbaar tijd, of werkt één WhatsApp-bericht goed genoeg?",
+      "counterEvidence": "Dit kan met een eenvoudig bestaand formulier of document worden opgelost. Geen extra reservatieplatform aanbieden tegen hun voorkeur in.",
+      "contactPage": "https://www.m-eat.be/contact",
+      "nextAction": "Bevestig frequentie van groepsdiners en huidig overleg; alleen bij echt werkverlies een kleine pilot afspreken."
+    },
+    {
+      "rank": 8,
+      "companyName": "Blue Lion Things",
+      "city": "Turnhout",
+      "website": "https://www.bluelionthings.com/",
+      "country": "BE",
+      "language": "nl",
+      "serviceId": "website",
+      "sourceUrl": "https://www.bluelionthings.com/",
+      "additionalSources": [
+        "https://www.bluelionthings.com/contact",
+        "https://www.bluelionthings.com/wie-ben-ik",
+        "https://www.bluelionthings.com/agenda"
+      ],
+      "sizeEvidence": "De eigen contactpagina noemt de kleineondernemersvrijstelling; de site presenteert één maker/workshopgever in Turnhout.",
+      "facts": [
+        "De homepage vermeldt dat de site in opbouw is en nog niet alle pagina's af zijn.",
+        "Er bestaat al een contact-/bestelformulier met voorkeur voor e-mail of WhatsApp.",
+        "De agenda verwijst voor sommige lesinformatie nog naar plannen vanaf 2025."
+      ],
+      "evidenceStrength": "Door de maker zelf benoemde onvoltooide site plus gedateerde agendatekst; niet aantoonbaar een ontbrekende webshop.",
+      "hypothesis": "Een kleine afwerk-/inhoudsronde kan bezoekers duidelijker naar de bestaande aanvraagroute sturen.",
+      "offer": {
+        "scope": "Bestaande homepage en één workshoppagina afwerken en agenda-/contactverwijzingen controleren; bestaand formulier behouden, geen nieuwe webshop of registratie van kinderen.",
+        "priceCents": [9900, 19900],
+        "deliveryHours": [1, 3],
+        "acquisitionAndReviewHours": [1, 2],
+        "cashCostCents": [0, 500],
+        "freeSample": "Eén boven-de-vouw-structuurvoorstel zonder persoonsgegevens of foto's van deelnemers."
+      },
+      "validationQuestion": "Ontbreekt vooral tijd voor de vormgeving/content, of wilt u de website bewust zelf afwerken?",
+      "counterEvidence": "De maker werkt volgens de eigen biografie als functional consultant. Zelf oplossen is een sterk alternatief en budget/bereidheid zijn onbekend.",
+      "contactPage": "https://www.bluelionthings.com/contact",
+      "nextAction": "Vraag alleen naar bereidheid om een kleine afwerktaak uit te besteden; respecteer het aanwezige formulier en communicatievoorkeuren."
+    },
+    {
+      "rank": 9,
+      "companyName": "Restaurant Artisan",
+      "city": "Maldegem",
+      "website": "https://www.restaurant-artisan.be/",
+      "country": "BE",
+      "language": "nl",
+      "serviceId": "automation",
+      "sourceUrl": "https://www.restaurant-artisan.be/reserveer-een-tafel",
+      "additionalSources": [
+        "https://www.restaurant-artisan.be/contact",
+        "https://www.restaurant-artisan.be/over-ons"
+      ],
+      "sizeEvidence": "Eén lokaal restaurantadres en exploitant Verwest BV op de eigen site; teamgrootte onbekend.",
+      "facts": [
+        "De reserveerpagina meldt dat online aanvragen slechts 's morgens en 's avonds worden bekeken.",
+        "De pagina waarschuwt dat een gekozen dag niet garandeert dat er plaats is.",
+        "Er is al een RestoManager-link en er wordt voor groepen vanaf tien om gerechtkeuzes per mail gevraagd."
+      ],
+      "evidenceStrength": "Expliciete verwerkingstermijn en onzekerheid over bevestiging, met een bestaande oplossing aanwezig.",
+      "hypothesis": "Duidelijker onderscheid tussen aanvraag en bevestiging en een instellingencheck kunnen nuttiger zijn dan nieuwe software.",
+      "offer": {
+        "scope": "Kleine UX-/instellingencheck van de huidige aanvraagbevestiging plus tekstcorrectie op één pagina; bestaande RestoManager behouden, geen maatwerkplatform.",
+        "priceCents": [9900, 14900],
+        "deliveryHours": [1, 2],
+        "acquisitionAndReviewHours": [1, 2],
+        "cashCostCents": [0, 500],
+        "freeSample": "Eén tekstvoorstel voor de aanvraag-/bevestigingsstatus, zonder boeking in te dienen."
+      },
+      "validationQuestion": "Krijgen gasten al automatisch een ontvangstmelding en welke bestaande RestoManager-instellingen zijn bewust gekozen?",
+      "counterEvidence": "Het betaalde platform of de leverancier kan dit mogelijk al kosteloos instellen. Dan geen nieuw product verkopen; hoogstens een afgesproken kleine uitvoeringshulp.",
+      "contactPage": "https://www.restaurant-artisan.be/contact",
+      "nextAction": "Eerst bestaande mogelijkheden laten controleren; deze kandidaat vervalt als er geen resterend probleem is."
+    },
+    {
+      "rank": 10,
+      "companyName": "Boucherie Traiteur Bruno Degand srl",
+      "city": "Ligne (Ath)",
+      "website": "https://www.brunodegand.be/",
+      "country": "BE",
+      "language": "fr",
+      "serviceId": "automation",
+      "sourceUrl": "https://www.brunodegand.be/fr/menu-de-fin-d-annee",
+      "additionalSources": [
+        "https://www.brunodegand.be/fr/home",
+        "https://www.brunodegand.be/fr/historique",
+        "https://www.brunodegand.be/fr/contact"
+      ],
+      "sizeEvidence": "Eigen historiek beschrijft één ambachtelijke slagerij/traiteur in het dorp Ligne; personeel/omzet niet geverifieerd.",
+      "facts": [
+        "De pagina voor eindejaar 2026-2027 laat een bestelbon downloaden en invullen.",
+        "Dezelfde site heeft al een winkelmand/account en bestelbare gewone producten.",
+        "De footer noemt IDcreation als websiteleverancier in 2025."
+      ],
+      "evidenceStrength": "Specifiek seizoensproces buiten de zichtbaar aanwezige gewone webwinkel; geen algemene ontbrekende webshop.",
+      "hypothesis": "Mogelijk kan de bestaande leverancier de feestbestellingen in de huidige winkel ondersteunen; de reden voor PDF-gebruik is onbekend.",
+      "offer": {
+        "scope": "Alleen na afstemming met de huidige leverancier één eenvoudige feestbestelpagina configureren of de PDF-instructie verbeteren; geen parallel kassasysteem, betalingen of platformmigratie.",
+        "priceCents": [9900, 19900],
+        "deliveryHours": [1, 3],
+        "acquisitionAndReviewHours": [1, 2],
+        "cashCostCents": [0, 500],
+        "freeSample": "Kort Franstalig flowvoorstel van productkeuze naar door de winkel bevestigde aanvraag; geen bestelling plaatsen."
+      },
+      "validationQuestion": "Pourquoi le menu de fêtes utilise-t-il un PDF alors que la boutique en ligne existe déjà, et votre prestataire peut-il le configurer sans nouveau développement ?",
+      "counterEvidence": "Actieve webwinkel, recente vaste leverancier en seizoensdruk maken dit een reservekandidaat. Niet voorstellen dat online bestellen ontbreekt; als de leverancier dit al afdekt, stoppen.",
+      "contactPage": "https://www.brunodegand.be/fr/contact",
+      "nextAction": "Alleen verder na bevestiging dat er echt onopgelost deelwerk is en de eigenaar/leverancier die bijdrage wil."
+    }
+  ]
+}

@@ -394,6 +394,38 @@ test("manual inbound preserves provenance and rejects unsafe URLs and duplicate 
   );
 });
 
+test("website research drafts never pretend that the company requested a service", async () => {
+  const { service } = await setup([]);
+  for (const language of ["nl", "fr", "en"]) {
+    const lead = await service.addManual({
+      companyName: `EXPLICIT RESEARCH FIXTURE ${language}`,
+      website: `https://fixture-${language}.invalid`,
+      country: "BE",
+      language,
+      sourceUrl: `https://example.org/observation-${language}`,
+      sourceType: "website-observation",
+      need: "Observed public workflow; this is not a customer request.",
+      serviceId: "website",
+    });
+    const draft = await service.draft(lead.id, { kind: "concept" });
+    assert.doesNotMatch(
+      draft.content.message,
+      /uw gepubliceerde vraag|Votre demande publiée|Your published request/,
+    );
+    assert.match(
+      draft.content.evidenceBasis,
+      /no customer request or purchase intent/,
+    );
+    assert.equal(draft.status, "pending");
+    assert.equal(draft.content.externalAction, "none");
+    assert.deepEqual(
+      service.overview().leads.find((l) => l.id === lead.id)
+        .permittedContactMethods,
+      [],
+    );
+  }
+});
+
 test("HTTP CRM excludes prospects from survey demo and has no send or paid-AI bypass endpoint", async () => {
   const store = await createStore(config);
   const app = createApp(store, createEngine(store), config);

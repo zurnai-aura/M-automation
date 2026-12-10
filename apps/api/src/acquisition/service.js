@@ -182,6 +182,18 @@ function offerFor(lead, kind) {
       ? `${firstSentence.slice(0, 357).trimEnd()}…`
       : firstSentence;
   const sentences = lead.need.split(/(?<=[.!?;])\s+|\n/).filter(Boolean);
+  const isWebsiteObservation = lead.source.type === "website-observation";
+  const evidenceIntroduction = nl
+    ? isWebsiteObservation
+      ? `Bij het bekijken van uw website noteerde ik deze mogelijke verbetering, die ik eerst met u wil toetsen: ${citedNeed}`
+      : `In de geregistreerde aanvraag staat: ${citedNeed}`
+    : fr
+      ? isWebsiteObservation
+        ? `En consultant votre site, j’ai noté cette piste d’amélioration, à vérifier d’abord avec vous : ${citedNeed}`
+        : `La demande enregistrée indique : ${citedNeed}`
+      : isWebsiteObservation
+        ? `While reviewing your website, I noted this possible improvement to validate with you first: ${citedNeed}`
+        : `The recorded request describes: ${citedNeed}`;
   const signals = [
     [
       /buiten de scope|hors du.*périmètre|outside.*scope/i,
@@ -228,10 +240,10 @@ function offerFor(lead, kind) {
       : [];
   });
   const message = nl
-    ? `Beste team van ${lead.companyName},\n\n${intro}\nIn uw gepubliceerde vraag beschrijft u: “${citedNeed}”\nBron: ${lead.evidence[0].sourceUrl}\n\nIk stel eerst een kosteloze, afgebakende voorbeeldanalyse voor: ${service.proof}. Dit is een voorstel om uw vraag te verkennen; ik heb uw systemen niet onderzocht en claim geen bestaande resultaten. Een eventuele betaalde vervolgstap is ${service.offer}, uitsluitend na scope- en haalbaarheidscontrole.\n\nPast dit binnen de toegestane procedure en uw behoefte? Als dit niet relevant is, volstaat een afwijzing; dan stop ik verdere commerciële opvolging.`
+    ? `Beste team van ${lead.companyName},\n\n${intro}\n${evidenceIntroduction}\nBron: ${lead.evidence[0].sourceUrl}\n\nIk stel eerst een kosteloze, afgebakende voorbeeldanalyse voor: ${service.proof}. Dit is een voorstel om uw situatie te verkennen; ik heb uw systemen niet onderzocht en claim geen bestaande resultaten. Een eventuele betaalde vervolgstap is ${service.offer}, uitsluitend na scope- en haalbaarheidscontrole.\n\nPast dit binnen uw werkwijze en behoefte? Als dit niet relevant is, volstaat een afwijzing; dan stop ik verdere commerciële opvolging.`
     : fr
-      ? `Bonjour à l’équipe de ${lead.companyName},\n\n${intro}\nVotre demande publiée indique : « ${citedNeed} »\nSource : ${lead.evidence[0].sourceUrl}\n\nJe propose d’abord un exemple gratuit et limité : ${service.proof} (contenu de travail à adapter en français). Je n’ai pas audité vos systèmes et ne revendique aucun résultat client. Toute prestation payante dépend d’un périmètre et d’une faisabilité validés.\n\nCette approche est-elle compatible avec votre procédure ? En cas de refus, je cesse tout suivi commercial.`
-      : `Hello ${lead.companyName} team,\n\n${intro}\nYour published request describes: “${citedNeed}”\nSource: ${lead.evidence[0].sourceUrl}\n\nI propose a free, limited sample: ${service.proof} (working scope to translate and confirm). I have not audited your systems or established customer results. A paid follow-on would require agreed scope and verified feasibility.\n\nWould this fit your permitted procedure? If it is not relevant, please decline and I will stop commercial follow-up.`;
+      ? `Bonjour à l’équipe de ${lead.companyName},\n\n${intro}\n${evidenceIntroduction}\nSource : ${lead.evidence[0].sourceUrl}\n\nJe propose d’abord un exemple gratuit et limité : ${service.proof} (contenu de travail à adapter en français). Je n’ai pas audité vos systèmes et ne revendique aucun résultat client. Toute prestation payante dépend d’un périmètre et d’une faisabilité validés.\n\nCette approche est-elle compatible avec votre fonctionnement ? En cas de refus, je cesse tout suivi commercial.`
+      : `Hello ${lead.companyName} team,\n\n${intro}\n${evidenceIntroduction}\nSource: ${lead.evidence[0].sourceUrl}\n\nI propose a free, limited sample: ${service.proof} (working scope to translate and confirm). I have not audited your systems or established customer results. A paid follow-on would require agreed scope and verified feasibility.\n\nWould this fit your workflow? If it is not relevant, please decline and I will stop commercial follow-up.`;
   return {
     subject,
     message,
@@ -239,8 +251,9 @@ function offerFor(lead, kind) {
     introductoryFormat: formats[kind],
     serviceId: service.id,
     evidence,
-    evidenceBasis:
-      "source request; owner must verify current full specifications",
+    evidenceBasis: isWebsiteObservation
+      ? "website observation and improvement hypothesis; no customer request or purchase intent established"
+      : "recorded request; owner must verify current full specifications",
     offer: service.offer,
     suggestedPriceCents: service.priceCents,
     estimateLabel:
@@ -738,7 +751,7 @@ export function createAcquisitionService(
           status: "pending",
           createdAt: now(),
           engine: "deterministic",
-          engineVersion: 3,
+          engineVersion: 4,
           aiCostMicrosUsd: 0,
           actualCashCostCents: 0,
           measuredPreparationMs: Math.round(performance.now() - start),

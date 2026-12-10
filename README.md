@@ -1,5 +1,10 @@
 # Income Automation Hub
 
+De [shortlist met tien kleine Belgische bedrijven](docs/belgian-small-business-prospects.md)
+bevat concrete website-/procesobservaties, een beperkte pilot per bedrijf,
+prijs-/tijdhypotheses en tegenargumenten. Deze dossiers zijn in de lokale CRM
+opgenomen; er zijn geen berichten verstuurd of commerciële contactrechten verleend.
+
 Codex development uses a project-local [RTK workflow](docs/rtk.md) for compact
 terminal output. Run `node scripts/install-rtk.mjs` once on a new macOS checkout;
 the binary and history stay under ignored `.local/`. No application dependency,

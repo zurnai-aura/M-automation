@@ -75,7 +75,7 @@ for (const lead of strongest) {
       (d) =>
         d.leadId === lead.id &&
         d.leadVersion === lead.version &&
-        d.engineVersion === 3 &&
+        d.engineVersion === 4 &&
         d.status === "pending",
     ) ||
     (await call(`/acquisition/leads/${lead.id}/drafts`, {
