@@ -1,3 +1,4 @@
+import { createRuntimeState } from "../ai/runtime/state.js";
 import mongoose from "mongoose";
 import { createSeed } from "../data/seed.js";
 import "../models/index.js";
@@ -10,12 +11,12 @@ import { createProductionState } from "../production/config.js";
  * available for the next migration). Single-process, single-user foundation.
  */
 const snapshotSchema = new mongoose.Schema(
-  { _id: String, state: mongoose.Schema.Types.Mixed },
-  { versionKey: false },
+  { _id: String, state: mongoose.Schema.Types.Mixed, revision: Number },
+  { versionKey: false, minimize: false },
 );
 const Snapshot = mongoose.model("WorkspaceSnapshot", snapshotSchema);
 export async function createStore(config) {
-  let state;
+  let state, revision;
   if (config.storage === "mongodb") {
     await mongoose.connect(config.mongoUri, {
       serverSelectionTimeoutMS: 5000,
@@ -34,6 +35,7 @@ export async function createStore(config) {
     }
     const snapshot = await Snapshot.findById("demo-workspace").lean();
     state = snapshot?.state;
+    revision = snapshot?.revision;
   }
   state ||= await createSeed();
   // Add a separate empty real ledger to existing snapshots without changing survey data.
@@ -41,6 +43,7 @@ export async function createStore(config) {
   state.ai ??= createAIState();
   state.acquisition ??= createAcquisitionState();
   state.production ??= createProductionState();
+  state.ai.runtime ??= createRuntimeState();
   let queue = Promise.resolve();
   return {
     read: () => structuredClone(state),
@@ -51,11 +54,19 @@ export async function createStore(config) {
         const result = await callback(next);
         if (config.storage === "mongodb") {
           await Snapshot.replaceOne(
-            { _id: "demo-workspace" },
-            { _id: "demo-workspace", state: next },
+            {
+              _id: "demo-workspace",
+              revision: revision === undefined ? { $exists: false } : revision,
+            },
+            {
+              _id: "demo-workspace",
+              state: next,
+              revision: (revision || 0) + 1,
+            },
             { upsert: true },
           );
         }
+        if (config.storage === "mongodb") revision = (revision || 0) + 1;
         state = next;
         return result;
       });

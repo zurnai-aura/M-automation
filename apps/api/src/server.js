@@ -1,3 +1,4 @@
+import { ensureOwnerKey } from "./ai/runtime/owner-auth.js";
 import { readConfig } from "./config/env.js";
 import { createStore } from "./db/store.js";
 import { createEngine, startScheduler } from "./automation/engine.js";
@@ -5,6 +6,7 @@ import { createApp } from "./app.js";
 import { createPreviewServer } from "./production/preview.js";
 try {
   const config = readConfig();
+  await ensureOwnerKey();
   const store = await createStore(config);
   const engine = createEngine(store);
   const stopScheduler = startScheduler(engine, config);

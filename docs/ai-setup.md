@@ -40,7 +40,7 @@ AI_MODE=openrouter
 
 Dit is opt-in. De huidige lokale `.env` blijft standaard mock; een ingevulde sleutel schakelt livegeneratie niet automatisch in. Gebruik één API-proces per snapshotdatabase. Twee processen kunnen dezelfde verouderde snapshot overschrijven; distributed budgetlocking is nog niet geïmplementeerd.
 
-`AI_FREE_ONLY=false` wordt geweigerd. Er is geen betaalde activeringsroute, ook niet via een positieve budgetwaarde, roltoewijzing of conceptgoedkeuring. Betaald gebruik vereist een latere expliciete eigenaarbeslissing én een afzonderlijk geïmplementeerde bevoegdheids-/reserveringsworkflow.
+De onderstaande configuratie beschrijft de conservatieve legacy Sales-pilot. `AI_FREE_ONLY` is geen globale betaalbevoegdheid meer. De [Universal Runtime](ai-runtime-v2.md) heeft nu een afzonderlijke geïmplementeerde policy-, eigenaargoedkeurings- en reserveringsworkflow voor betaald gebruik. Die staat uit tot een exact budgetbeleid is geconfigureerd en goedgekeurd; alleen een env- of rolwijziging kan geen uitgaven activeren.
 
 ## Modelselectie en privacy
 

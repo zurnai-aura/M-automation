@@ -2,10 +2,10 @@ export function readAIConfig(env = process.env) {
   const mode = env.AI_MODE || "mock";
   if (!["mock", "openrouter"].includes(mode))
     throw new Error("AI_MODE must be mock or openrouter");
-  // Paid execution deliberately has no configuration shortcut or UI activation.
-  if (env.AI_FREE_ONLY && env.AI_FREE_ONLY !== "true")
+  // Legacy Sales defaults remain conservative. Universal runtime policies authorize paid usage separately.
+  if (env.AI_FREE_ONLY && !["true", "false"].includes(env.AI_FREE_ONLY))
     throw new Error(
-      "Paid AI is not approved or implemented; AI_FREE_ONLY must remain true",
+      "AI_FREE_ONLY must be a boolean; paid permission is configured in Runtime policies",
     );
   function number(name, fallback, min, max, integer = true) {
     const n =

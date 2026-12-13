@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { runtimeRouter } from "./runtime.js";
 import { aiRouter } from "./ai.js";
 import { productionRouter } from "./production.js";
 import { acquisitionRouter } from "./acquisition.js";
@@ -18,6 +19,7 @@ function onlyKeys(body, keys) {
 export function apiRouter(store, engine, config) {
   const router = Router();
   router.use(aiRouter(store, config));
+  router.use(runtimeRouter(store, config));
   router.use(productionRouter(store, config));
   router.use(acquisitionRouter(store, config));
   router.use(portfolioRouter(store, engine, config));

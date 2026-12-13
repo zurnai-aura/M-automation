@@ -197,3 +197,74 @@ test("AI usage, emergency stop, limits and draft memory persist in MongoDB witho
     await store?.close();
   }
 });
+
+test("snapshot compare-and-swap prevents a stale second writer from overwriting reservations or project state", async () => {
+  const uri = new URL(
+    process.env.MONGODB_TEST_URI || "mongodb://127.0.0.1:27017",
+  );
+  uri.pathname = `/income_hub_test_${randomUUID().replaceAll("-", "")}`;
+  const config = readConfig({
+    STORAGE: "mongodb",
+    MONGODB_URI: uri.toString(),
+  });
+  let first, second;
+  try {
+    first = await createStore(config);
+    await first.mutate((s) => (s.settings.minHourlyCents = 1000));
+    second = await createStore(config);
+    await first.mutate((s) => (s.settings.minHourlyCents = 2000));
+    await assert.rejects(
+      second.mutate((s) => (s.settings.minHourlyCents = 1)),
+      (e) => e.code === 11000,
+    );
+    assert.equal(second.read().settings.minHourlyCents, 1000);
+    assert.equal(
+      (
+        await mongoose.models.WorkspaceSnapshot.findById(
+          "demo-workspace",
+        ).lean()
+      ).state.settings.minHourlyCents,
+      2000,
+    );
+  } finally {
+    if (mongoose.connection.readyState === 1)
+      await mongoose.connection.dropDatabase();
+    await first?.close();
+    await second?.close();
+  }
+});
+
+test("Mongo snapshot preserves empty policy objects and exact signed policy across a reconnect", async () => {
+  const { defaultPolicy } = await import("../src/ai/runtime/state.js");
+  const { fingerprint } = await import("../src/ai/runtime/policy.js");
+  const uri = new URL(
+    process.env.MONGODB_TEST_URI || "mongodb://127.0.0.1:27017",
+  );
+  uri.pathname = `/income_hub_test_${randomUUID().replaceAll("-", "")}`;
+  const config = readConfig({
+    STORAGE: "mongodb",
+    MONGODB_URI: uri.toString(),
+  });
+  const policy = defaultPolicy();
+  let store;
+  try {
+    store = await createStore(config);
+    await store.mutate((s) =>
+      s.ai.runtime.policies.push({
+        id: "unit-policy",
+        policy,
+        hash: fingerprint(policy),
+        status: "approved",
+      }),
+    );
+    await store.close();
+    store = await createStore(config);
+    const row = store.read().ai.runtime.policies[0];
+    assert.deepEqual(row.policy, policy);
+    assert.equal(fingerprint(row.policy), row.hash);
+  } finally {
+    if (mongoose.connection.readyState === 1)
+      await mongoose.connection.dropDatabase();
+    await store?.close();
+  }
+});

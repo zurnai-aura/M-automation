@@ -12,14 +12,29 @@ Het [marktonderzoek naar vijftien proposities](marktonderzoek.md) blijft de onde
 - Lokale module-uitvoerder met toggles, overlap-/quotacontrole, uitvoeringslog en stop-/overspendgrenzen.
 - Beperkte lokale productfeed-CSV-check met foutcodes en JSON-rapport; geen volledige Merchant-validatie of klantvriendelijk eindpakket zonder review.
 - Behouden survey-demo, tests en niet-destructieve toevoeging van een portfolio aan oude snapshots.
-- [OpenRouter-fundament](ai-setup.md): backend-only sleutel, dynamische modellen/prijzen, verplicht free-only, mockstandaard, begrensde fallback, USD-token-/kostenregistratie, persistente limieten en noodstop.
+- [OpenRouter-fundament](ai-setup.md): backend-only sleutel, dynamische modellen/prijzen, conservatieve legacy free-only-defaults, mockstandaard, begrensde fallback, USD-token-/kostenregistratie, persistente limieten en noodstop.
 - Eerste ondersteunde Sales-workflow: geselecteerd behoeftebewijs → intern pilotconcept → versiegebonden eigenaarreview. Geen automatische verzending, overeenkomst of geldboeking. Negen rollen zijn configureerbaar; geen negen autonome agents gebouwd.
 
 Nu ook beschikbaar: [Customer Acquisition Engine](customer-acquisition.md) met live TED-discovery, bronbewaring, minimale CRM, handmatige kwalificatie, contactvoorkeuren/opt-outs, hashgebonden conceptreview, tijd en koppeling aan het echte cashregister. De [praktijktest](customer-acquisition-validation.md) bevat tien echte dossiers en drie voorbeeldanalyses; nog geen tien verkoopgekwalificeerde klanten.
 
 Nog niet beschikbaar: autonome verkoopkwalificatie, e-mailuitvoering, commerciële contractuitvoering, volledige project-/leveringsworkflow, facturatieconnectoren of een autonoom opererende onderneming. De lokale module-uitvoerder blijft betaald/extern werk weigeren. De afzonderlijke AI-gateway mag alleen expliciet aangeleverde publieke/synthetische conceptcontext verwerken binnen zijn prijs-/privacybeleid. De strikte live gratis route is door providerprivacy beperkt; de ene geslaagde synthetische proef geeft geen productie- of klantdata-acquisitierechten.
 
-## Actuele technische prioriteit — Productie en projectuitvoering
+## Actuele mijlpaal — Universele AI-infrastructuur en Production V2
+
+De [gedeelde runtime](ai-runtime-v2.md) vervangt platformbrede free-only/privacy-aannames door taakbeleid, exacte eigenaarsgoedkeuring, budgetreserveringen, endpointprijzen, modelrouting, toolrechten en persistente uitvoeringslussen. OpenRouter is de cloudgateway; Ollama blijft aanvullend. Betaald gebruik is geïmplementeerd maar nog niet geactiveerd. De [lokale praktijkresultaten](production-v2-validation.md) bepalen de vervolgstap; geen model krijgt een kwaliteitsclaim op basis van prijs of naam.
+
+De nieuwe clientcodeworkflow schrijft eigen HTML/CSS/JS en voert zelf Chromium-QA en screenshots uit. De bestaande snelle templateworkflow blijft behouden. Deze uitbreiding is nog geen vrije servercode-, dependency- of algemene terminalagent. Er is nog geen autonome visuele criticus, volledig multi-agentbedrijf of betrouwbare commerciële websitelevering bewezen.
+
+1. Rond de drie synthetische maatwerkcases en betekenisvolle revisies af tegen onafhankelijke acceptatiecriteria. Bewaar ook mislukte pogingen, onbekende tokens en menselijke engineering; tel geen groen artifact zonder de checks.
+2. Vergelijk daarna geselecteerde betaalde modellen op dezelfde briefs, met expliciete limieten en één vooraf goedgekeurd totaalbudget. Geen betaalde calls, top-ups of ruimere privacy voordat de eigenaar het concrete beleid goedkeurt. Geen goedkoopste-eerststrategie.
+3. Gebruik gemeten functionele uitkomsten voor routing, en laat ontwerpkwaliteit afzonderlijk beoordelen. Beoordeel ook het door het model geleverde ontwerp op leesbaarheid, hiërarchie en aansluiting op de briefing. Maak foutcontext en revisiecriteria concreet voordat meer agentrollen worden toegevoegd.
+4. Voeg pas na dit bewijs een container/VM-runner toe voor gegenereerde servercode, installaties en bredere terminalcommando’s: standaard geen netwerk, mount alleen het project, geen Docker-socket/secrets, versiegebonden dependencygoedkeuring, CPU/RAM/proces-/diskquota en audit. De huidige macOS-beperkingen blijven voor vertrouwde statische bouwstappen.
+5. Migreer andere zakelijke workflows naar dezelfde gateway/toolcontracten. Onderzoek/CRM blijven parallel beschikbaar; geen aparte model-, budget- of agentstack per inkomstenmodule. Later pas waarde bewezen multi-model planning/ontwikkeling/review en internationale kanalen.
+6. Bewijs per dienst kwaliteit, herstelbaarheid, doorlooptijd en bijdrage na acquisitie-/leveringskosten. Eigenaar blijft beslissen over commerciële lancering, contracten, gevoelige communicatie, uitgaven en finale oplevering. Geen verkoop van nog niet betrouwbaar leverbare software.
+
+De nieuwe eigenaarspoort beschermt beleids- en finale artifactgoedkeuring met een private lokale sleutel. Het dashboard blijft loopback-only en is geen publiek geauthenticeerd SaaS-product. Mongo-snapshots behouden nu lege beleidsobjecten en gebruiken compare-and-swap tegen verouderde schrijvers. De oude onbeveiligde instance is uitsluitend onderzocht; andere databases bleven ongewijzigd.
+
+## Behouden basis — Productie en projectuitvoering
 
 Bijgesteld op 10 december 2026: acquisitie en productie lopen parallel. De eerstvolgende technische investering is aantoonbare leveringscapaciteit, geen volledig dashboard of negen-agentenplatform. Per dienst geldt een afzonderlijke commerciële poort: bewezen uitvoeringskwaliteit, realistische marge en expliciete lanceringstoestemming van de eigenaar.
 

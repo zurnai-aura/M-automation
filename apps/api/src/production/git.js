@@ -25,22 +25,34 @@ async function git(directory, args) {
     });
   });
 }
-export async function checkpoint(directory, revision) {
+export async function checkpoint(directory, revision, { custom = false } = {}) {
   await git(directory, ["init", "--initial-branch=main"]);
-  await git(directory, [
-    "add",
-    "--",
-    "src",
-    "runtime",
-    "build.mjs",
-    "schema.mjs",
-    "server.mjs",
-    "site.test.mjs",
-    "brief.json",
-    "package.json",
-    "README.md",
-    "project-plan.json",
-  ]);
+  if (custom)
+    await git(directory, [
+      "add",
+      "--",
+      "src",
+      "build.mjs",
+      "server.mjs",
+      "brief.json",
+      "package.json",
+      "README.md",
+    ]);
+  else
+    await git(directory, [
+      "add",
+      "--",
+      "src",
+      "runtime",
+      "build.mjs",
+      "schema.mjs",
+      "server.mjs",
+      "site.test.mjs",
+      "brief.json",
+      "package.json",
+      "README.md",
+      "project-plan.json",
+    ]);
   await git(directory, [
     "-c",
     "user.name=Production Engine",

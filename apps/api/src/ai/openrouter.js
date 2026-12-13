@@ -103,13 +103,32 @@ export class OpenRouterProvider {
       );
     return data;
   }
-  async listModels() {
-    const result = await this.json("/models", { authenticate: false });
+  async listModels({ allModalities = false } = {}) {
+    const result = await this.json(
+      allModalities ? "/models?output_modalities=all" : "/models",
+      { authenticate: false },
+    );
     if (!Array.isArray(result.data))
       throw new ProviderError(502, "Invalid model catalog");
     return result.data
       .filter((m) => m && typeof m.id === "string" && m.id.length < 250)
       .map(normalizeModel);
+  }
+  async listEndpoints(modelId) {
+    if (!/^[a-zA-Z0-9._:-]+\/[a-zA-Z0-9._:-]+$/.test(modelId))
+      throw new ProviderError(400, "Invalid catalog model ID");
+    const result = await this.json(
+      `/models/${modelId.split("/").map(encodeURIComponent).join("/")}/endpoints`,
+      { authenticate: false },
+    );
+    if (!Array.isArray(result.data?.endpoints))
+      throw new ProviderError(502, "Invalid endpoint catalog");
+    return result.data.endpoints;
+  }
+  async generation(id) {
+    if (typeof id !== "string" || !/^gen-[a-zA-Z0-9-]{1,180}$/.test(id))
+      throw new ProviderError(400, "Invalid generation reference");
+    return (await this.json("/generation?id=" + encodeURIComponent(id))).data;
   }
   async status() {
     const result = await this.json("/key");
@@ -145,10 +164,19 @@ export class OpenRouterProvider {
           : "Read-only account credits; no top-up or purchase is performed.",
     };
   }
-  async complete({ model, messages, maxTokens, signal, tools, toolChoice }) {
+  async complete({
+    model,
+    messages,
+    maxTokens,
+    signal,
+    tools,
+    toolChoice,
+    routing,
+  }) {
     if (
       tools &&
-      (!model.isFree || !model.supportedParameters?.includes("tools"))
+      ((!model.isFree && !routing) ||
+        !model.supportedParameters?.includes("tools"))
     )
       throw new ProviderError(
         409,
@@ -163,7 +191,7 @@ export class OpenRouterProvider {
         max_tokens: Math.min(maxTokens, model.maxCompletionTokens || maxTokens),
         stream: false,
         ...(tools ? { tools, tool_choice: toolChoice || "auto" } : {}),
-        provider: {
+        provider: routing || {
           allow_fallbacks: false,
           require_parameters: true,
           data_collection: "deny",
@@ -190,12 +218,19 @@ export class OpenRouterProvider {
       !tokensValid ||
       !costValid ||
       !Number.isSafeInteger(Math.ceil(usage.cost * 1e6))
-    )
-      throw new ProviderError(
+    ) {
+      const error = new ProviderError(
         502,
         "Usage or cost missing; reconciliation required",
         true,
       );
+      if (
+        typeof result.id === "string" &&
+        /^gen-[a-zA-Z0-9-]{1,180}$/.test(result.id)
+      )
+        error.providerRequestId = result.id;
+      throw error;
+    }
     return {
       content: typeof content === "string" ? content : "",
       ...(tools

@@ -395,3 +395,143 @@ test("AI copy with invented numeric deadlines, prices or free guarantees is reje
       /Unapproved/,
     );
 });
+
+test("custom static builder normalizes inline declarations into external CSS without introducing a fixed design or executing JS", async (t) => {
+  const { copyFile } = await import("node:fs/promises");
+  const { dir } = await workspace(t);
+  await copyFile(
+    new URL("../src/production/custom-runtime/build.mjs", import.meta.url),
+    path.join(dir, "build.mjs"),
+  );
+  await writeFile(
+    path.join(dir, "src/index.html"),
+    '<!doctype html><html lang="nl"><head><link rel="stylesheet" href="style.css"></head><body><h1 class="custom" style="color:purple">Original custom design</h1><p style="display:none">Feedback</p><script src="app.js" defer></script></body></html>',
+  );
+  await writeFile(
+    path.join(dir, "src/style.css"),
+    ".custom{font-family:serif}",
+  );
+  await writeFile(
+    path.join(dir, "src/app.js"),
+    'throw Error("Must never execute on host");',
+  );
+  const result = await trustedRunner(dir, "build");
+  assert.equal(result.passed, true, result.output);
+  const html = await readFile(path.join(dir, "dist/index.html"), "utf8"),
+    css = await readFile(path.join(dir, "dist/style.css"), "utf8");
+  assert.doesNotMatch(html, /\sstyle=/);
+  assert.match(html, /Original custom design/);
+  assert.match(css, /color:purple/);
+  assert.match(result.output, /inlineDeclarationsMovedToExternalCss":2/);
+});
+
+test("staged local production reports missing files and revisions preserve unchanged source", async (t) => {
+  const { customWorkflow } = await import("../src/production/custom.js");
+  const projectId = randomUUID();
+  const state = { production: { projects: [] } };
+  const workflow = customWorkflow({ mutate: async (fn) => fn(state) }, config);
+  const task = {
+    id: randomUUID(),
+    projectId,
+    brief: syntheticBrief,
+    routing: { gateway: "ollama" },
+  };
+  t.after(() => rm(projectPath(projectId), { recursive: true, force: true }));
+  const baseline = await workflow.prepare(task);
+  async function write(context, file, content) {
+    await workflow.registry.execute(
+      {
+        function: {
+          name: "write_files",
+          arguments: { files: [{ path: file, content }] },
+        },
+      },
+      { ...context, permissions: workflow.permissions },
+    );
+  }
+  await write(baseline, "index.html", "<h1>Concept</h1>");
+  assert.deepEqual(await workflow.verify(task, baseline), {
+    pending: true,
+    missing: ["style.css", "app.js"],
+  });
+  const messages = await workflow.messages(task, baseline, []);
+  assert.match(JSON.parse(messages[1].content).action, /only style.css/);
+  await write(baseline, "style.css", "body { color: navy }");
+  const scriptStep = JSON.parse(
+    (await workflow.messages(task, baseline, []))[1].content,
+  );
+  assert.match(scriptStep.action, /only app.js/);
+  assert.equal(
+    scriptStep.previousSources.some((file) => file.path === "style.css"),
+    false,
+  );
+  assert.equal(
+    scriptStep.previousSources.some(
+      (file) => file.content === "<h1>Concept</h1>",
+    ),
+    true,
+  );
+  await write(baseline, "app.js", "const demo = true;");
+  baseline.failures = [{ name: "mobile-no-overflow" }];
+  const repair = JSON.parse(
+    (await workflow.messages(task, baseline, ["mobile-no-overflow"]))[1]
+      .content,
+  );
+  assert.deepEqual(
+    repair.previousSources.map((file) => file.path),
+    ["style.css"],
+  );
+  assert.equal(baseline.targetFile, "style.css");
+  state.production.projects[0].currentRevision = baseline.revision;
+  const revision = await workflow.prepare({ ...task, revision: true });
+  await write(revision, "index.html", "<h1>Revised concept</h1>");
+  assert.equal(
+    await readFile(path.join(revision.directory, "src/app.js"), "utf8"),
+    "const demo = true;",
+  );
+  assert.equal(
+    await readFile(path.join(revision.directory, "src/style.css"), "utf8"),
+    "body { color: navy }",
+  );
+  assert.equal(
+    await readFile(path.join(baseline.directory, "src/index.html"), "utf8"),
+    "<h1>Concept</h1>",
+  );
+});
+
+test("single-file local generation binds completed source to the scoped path and discards truncated output", async () => {
+  const { customWorkflow } = await import("../src/production/custom.js");
+  const wf = customWorkflow(null, config);
+  const definitions = wf.registry.definitions(wf.permissions);
+  const tools = wf.scopeTools(definitions, { targetFile: "app.js" });
+  assert.equal(definitions[0].function.parameters.properties.files.maxItems, 3);
+  let stop = "stop";
+  const provider = new OllamaProductionProvider(
+    config.production,
+    async (_, options) => {
+      const body = JSON.parse(options.body);
+      assert.equal(body.tools, undefined);
+      assert.match(body.messages[0].content, /app\.js/);
+      return Response.json({
+        prompt_eval_count: 7,
+        eval_count: 12,
+        done_reason: stop,
+        message: { content: "```js\nconst demo = true;\n```" },
+      });
+    },
+  );
+  const input = {
+    messages: [],
+    tools,
+    maxTokens: 100,
+    signal: new AbortController().signal,
+  };
+  const full = await provider.complete(input);
+  assert.deepEqual(full.toolCalls[0].function.arguments.files, [
+    { path: "app.js", content: "const demo = true;" },
+  ]);
+  stop = "length";
+  const truncated = await provider.complete(input);
+  assert.deepEqual(truncated.toolCalls, []);
+  assert.equal(truncated.usage.outputTokens, 12);
+});

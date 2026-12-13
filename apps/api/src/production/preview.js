@@ -31,17 +31,21 @@ export function createPreviewServer(store) {
       if (parts.length !== 4 || !Object.hasOwn(types, parts[3]))
         throw Error("Not found");
       const p = store.read().production.projects.find((p) => p.id === parts[1]);
+      const draft =
+        p?.kind === "custom-static" && p?.draftPreviewToken === parts[2];
       const token = Buffer.from(parts[2]),
-        expected = Buffer.from(p?.previewToken || "");
+        expected = Buffer.from(
+          (draft ? p.draftPreviewToken : p?.previewToken) || "",
+        );
       if (
-        !p?.currentRevision ||
+        !(draft ? p?.draftRevision : p?.currentRevision) ||
         token.length !== expected.length ||
         !timingSafeEqual(token, expected)
       )
         throw Error("Not found");
       const directory = path.join(
           projectPath(p.id),
-          `revision-${p.currentRevision}`,
+          `revision-${draft ? p.draftRevision : p.currentRevision}`,
           "dist",
         ),
         target = path.join(directory, parts[3]);

@@ -1,0 +1,37 @@
+# Praktijkvalidatie van de maatwerkwebsiteworkflow
+
+De lokale proef gebruikt een fictieve briefing, het geïnstalleerde Ollama-model en een beleid met nul API-budget. De engine schrijft HTML, CSS en JavaScript naar een private projectmap. Pas na de build en onafhankelijke Chromium-controles op desktop en mobiel kan de versie naar eigenaarreview.
+
+## Wat de eerdere metingen lieten zien
+
+Op 10 december 2026 eindigde de bouwbrief zonder geverifieerde website. Het Ollama-serverlog registreerde bij de laatste poging 4.096 gegenereerde tokens en HTTP 500. De API ontving geen bruikbare toolrespons of tokenafrekening. De runtime registreerde daarom onvolledig tokengebruik. Ook voor de restaurant- en automatiseringsbrief ontbrak toen een geverifieerde maatwerkoplevering.
+
+De lokale workflow vraagt nu eerst HTML, dan CSS en vervolgens JavaScript. Een tussenstap registreert welke bestanden nog ontbreken. De verifier start zodra de drie bronnen bestaan. Bij een revisie kopieert de engine de vorige geverifieerde bronbestanden naar een nieuwe werkmap. Een gerichte wijziging behoudt daardoor de andere bestanden en de oorspronkelijke versie.
+
+Een eerste restaurantproef met deze opsplitsing schreef HTML en CSS. De derde stap liep vast op de conservatieve contextlimiet. Voor lokale taken selecteert de workflow nu de relevante bronbestanden per stap. Bij het schrijven van JavaScript krijgt het model de DOM waarmee het moet werken. De contextlimiet en het uitgavenbeleid blijven van kracht.
+
+## Bouwproeven van 13 december 2026
+
+Bij de eerste poging na de opsplitsing ontving de engine HTML en CSS. De JavaScript-aanroep eindigde na 4.096 uitvoertokens met HTTP 500. De drie aanroepen samen namen 209 seconden in beslag. De afgebroken aanroep leverde geen tokenafrekening op.
+
+De lokale adapter kan voor één begrensd bronbestand nu de broncode rechtstreeks ontvangen. De engine bindt het resultaat aan het vooraf geselecteerde pad en laat het door de bestaande bestandstool valideren. Afgekapt antwoordmateriaal wordt niet geschreven. Bij de volgende bouwproef schreef het model zelf alle drie bestanden, waarna de build en de browser daadwerkelijk draaiden. Na 65 seconden waren er 14 van 15 geslaagde controles, waaronder de exacte titel, navigatie, het lokale contactformulier en het mobiele menu. Op 390 pixels was de pagina te breed. De eerstvolgende reparatie paste niet in het contextvenster. Meting: drie lokale aanroepen, 2.924 invoertokens, 2.042 uitvoertokens, USD 0 aan API-kosten.
+
+De reparatiestap krijgt bij uitsluitend horizontale overflow nu de bestaande CSS en de concrete QA-fout. De eigenaar beslist afzonderlijk over levering.
+
+### Eerste geslaagde basisversie
+
+Bij een nieuwe uitvoering voor de fictieve bouwfirma Veldwerk Bouw slaagden alle 15 browsercontroles. De drie bronbestanden kwamen van het lokale model. De engine produceerde de build, een private preview en beide screenshots in 64,5 seconden met drie aanroepen, 2.954 invoertokens, 2.428 uitvoertokens en USD 0 API-kosten. Er waren nul handmatige ingrepen binnen deze uitvoering. Deze run had geen CSS-reparatie nodig en bewijst dus geen succesvol autonoom herstel van de eerdere overflow.
+
+De gevraagde vervolgrevisie werd vóór inferentie geblokkeerd omdat de geselecteerde context niet binnen de lokale modelgrens paste. De oorspronkelijke website bleef beschikbaar. De desktoppagina toont generieke projectkaarten, weinig zichtbare diensteninhoud en na formulierinteractie zowel een fout- als een succesmelding. De functionele controles zijn onvoldoende om levering aan een klant goed te keuren.
+
+Volgende stap: splits ook revisies op per bestand, test dat de vorige formuliermelding verdwijnt en beoordeel de zichtbare inhoud tegen de briefing. Herhaal daarna de restaurant- en automatiseringsproef voordat betrouwbaarheid of verkoopbaarheid wordt geclaimd.
+
+## Reproduceren
+
+Start de lokale API, de beveiligde MongoDB en de lokale Ollama-server zoals beschreven in [de runtimehandleiding](ai-runtime-v2.md). Met het lokale nulbudgetbeleid actief:
+
+```sh
+node scripts/benchmark-production-v2.mjs --one=construction
+```
+
+Dit commando vraagt bij een geslaagde basisversie ook één revisie aan. De volledige metingen en eventuele private preview staan lokaal in `.local/production-v2/benchmarks.json`. API-kosten zijn afzonderlijk van elektriciteit, hardware, ontwikkeltijd en eigenaarreview. Functionele browserchecks meten geen esthetische kwaliteit.

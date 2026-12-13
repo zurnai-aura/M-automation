@@ -24,6 +24,7 @@ export async function runRestricted(
     );
   const args = {
     build: ["build.mjs"],
+    syntax: ["--check", "src/app.js"],
     test: ["--test", "--test-isolation=none", "site.test.mjs"],
     probe: ["isolation-probe.mjs"],
   }[action];

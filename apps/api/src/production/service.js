@@ -380,15 +380,17 @@ export function createProductionService(store, config, dependencies = {}) {
           paidModelsEnabled: false,
           securityMode: config.production.securityMode,
         },
-        projects: s.production.projects.map((p) => ({
-          ...p,
-          previewUrl: p.currentRevision
-            ? `http://127.0.0.1:${config.production.previewPort}/${p.id}/${p.previewToken}/index.html`
-            : null,
-          sourceDirectory: p.currentRevision
-            ? path.join(projectPath(p.id), `revision-${p.currentRevision}`)
-            : null,
-        })),
+        projects: s.production.projects
+          .filter((p) => p.kind !== "custom-static")
+          .map((p) => ({
+            ...p,
+            previewUrl: p.currentRevision
+              ? `http://127.0.0.1:${config.production.previewPort}/${p.id}/${p.previewToken}/index.html`
+              : null,
+            sourceDirectory: p.currentRevision
+              ? path.join(projectPath(p.id), `revision-${p.currentRevision}`)
+              : null,
+          })),
       };
     },
     async create(body) {

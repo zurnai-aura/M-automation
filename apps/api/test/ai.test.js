@@ -51,7 +51,7 @@ test("AI config is mock/free-only/zero-budget and rejects paid activation and in
   assert.equal(config.ai.mode, "mock");
   assert.equal(config.ai.freeOnly, true);
   assert.equal(config.ai.dailyBudgetMicros, 0);
-  assert.throws(() => readConfig({ AI_FREE_ONLY: "false" }));
+  assert.equal(readConfig({ AI_FREE_ONLY: "false" }).ai.freeOnly, true); // legacy flag never grants Runtime spending permission
   assert.throws(() => readConfig({ AI_MAX_REQUESTS_PER_TASK: "100" }));
   assert.throws(() => readConfig({ AI_DAILY_BUDGET_USD: "NaN" }));
 });

@@ -24,6 +24,22 @@ export class OllamaProductionProvider {
     };
   }
   async complete({ messages, tools, maxTokens, signal }) {
+    const tool = tools?.length === 1 && tools[0].function;
+    const files =
+      tool?.name === "write_files" && tool.parameters?.properties?.files;
+    const paths = files?.items?.properties?.path?.enum;
+    const target = files?.maxItems === 1 && paths?.length === 1 && paths[0];
+    const request = target
+      ? {
+          messages: [
+            {
+              role: "system",
+              content: `Return just the complete raw source of ${target}. No Markdown, JSON, explanation or tool calls. The host writes the file. Use the supplied brief, exact selectors and existing DOM. Use only local assets. Never send or store form input. Include the literal word fictief in visible HTML. Responsive layout, accessible labels, correct links to style.css and app.js. Keep source concise.`,
+            },
+            ...messages.filter((message) => message.role !== "system"),
+          ],
+        }
+      : { messages, tools };
     let response;
     try {
       response = await this.fetch(`${this.config.localUrl}/api/chat`, {
@@ -33,12 +49,15 @@ export class OllamaProductionProvider {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           model: this.config.localModel,
-          messages,
-          tools,
+          ...request,
           stream: false,
           think: false,
           keep_alive: "5m",
-          options: { temperature: 0.15, num_ctx: 8192, num_predict: maxTokens },
+          options: {
+            temperature: 0.15,
+            num_ctx: this.config.contextLength || 8192,
+            num_predict: maxTokens,
+          },
         }),
       });
     } catch {
@@ -77,7 +96,29 @@ export class OllamaProductionProvider {
       throw new ProviderError(502, "Local token usage unavailable", false);
     return {
       content: result.message?.content || "",
-      toolCalls: result.message?.tool_calls || [],
+      toolCalls: target
+        ? result.done_reason === "stop" &&
+          typeof result.message?.content === "string"
+          ? [
+              {
+                function: {
+                  name: tool.name,
+                  arguments: {
+                    files: [
+                      {
+                        path: target,
+                        content: result.message.content.replace(
+                          /^```[^\n]*\n([\s\S]*?)\n```\s*$/,
+                          "$1",
+                        ),
+                      },
+                    ],
+                  },
+                },
+              },
+            ]
+          : []
+        : result.message?.tool_calls || [],
       reportedModel: result.model,
       usage: {
         inputTokens: result.prompt_eval_count,
