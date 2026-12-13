@@ -14,7 +14,7 @@ test("platform Chromium QA independently validates interaction, screenshots and 
   t.after(() => rm(directory, { recursive: true, force: true }));
   const html =
     '<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width,initial-scale=1"><script src="app.js" defer></script></head><body><h1>Fixture title</h1><p>Fictief testproject</p><button data-testid="menu-toggle" aria-expanded="false">Menu</button><nav data-testid="primary-nav"><a href="#services">Services</a><a href="#about">About</a><a href="#contact">Contact</a></nav><section id="services"></section><section id="about"></section><section id="contact"><form data-testid="contact-form" novalidate><label>Name<input name="name" required></label><label>Email<input name="email" type="email" required></label><label>Message<textarea name="message" required></textarea></label><button type="submit">Test</button></form><p data-testid="form-error" hidden>Error</p><p data-testid="form-result" hidden>Niets verzonden</p></section></body></html>';
-  const js = `document.querySelector('[data-testid="menu-toggle"]').onclick=e=>e.currentTarget.setAttribute('aria-expanded','true');document.querySelector('form').onsubmit=e=>{e.preventDefault();const valid=e.currentTarget.checkValidity();document.querySelector('[data-testid="form-error"]').hidden=valid;document.querySelector('[data-testid="form-result"]').hidden=!valid};`;
+  let js = `document.querySelector('[data-testid="menu-toggle"]').onclick=e=>e.currentTarget.setAttribute('aria-expanded','true');document.querySelector('form').onsubmit=e=>{e.preventDefault();const valid=e.currentTarget.checkValidity();document.querySelector('[data-testid="form-error"]').hidden=valid;document.querySelector('[data-testid="form-result"]').hidden=!valid};`;
   const server = http.createServer((req, res) => {
     res.setHeader(
       "content-type",
@@ -32,10 +32,12 @@ test("platform Chromium QA independently validates interaction, screenshots and 
   const good = await inspectWebsite(url, directory, brief);
   assert.equal(good.passed, true, JSON.stringify(good.failures));
   assert.equal(good.screenshots.length, 2);
+  js = js.replace("hidden=valid", "hidden=false");
   const wrong = await inspectWebsite(url, directory, {
     ...brief,
     headline: "Wrong",
   });
   assert.equal(wrong.passed, false);
+  assert.ok(wrong.failures.some((f) => f.name === "stale-form-error"));
   assert.ok(wrong.failures.some((f) => f.name === "brief-headline"));
 });

@@ -483,8 +483,31 @@ test("staged local production reports missing files and revisions preserve uncha
   );
   assert.equal(baseline.targetFile, "style.css");
   state.production.projects[0].currentRevision = baseline.revision;
-  const revision = await workflow.prepare({ ...task, revision: true });
+  const revisionTask = {
+    ...task,
+    revision: true,
+    brief: { ...task.brief, revisionFiles: ["index.html", "style.css"] },
+  };
+  const revision = await workflow.prepare(revisionTask);
+  const htmlStep = JSON.parse(
+    (await workflow.messages(revisionTask, revision, []))[1].content,
+  );
+  assert.equal(htmlStep.file, "index.html");
+  assert.equal(htmlStep.original, "<h1>Concept</h1>");
+  await assert.rejects(
+    write(revision, "app.js", "const other = true;"),
+    /file scope/,
+  );
   await write(revision, "index.html", "<h1>Revised concept</h1>");
+  assert.deepEqual(await workflow.verify(revisionTask, revision), {
+    pending: true,
+    missing: ["style.css"],
+  });
+  const cssStep = JSON.parse(
+    (await workflow.messages(revisionTask, revision, []))[1].content,
+  );
+  assert.equal(cssStep.file, "style.css");
+  assert.equal(cssStep.original, "body { color: navy }");
   assert.equal(
     await readFile(path.join(revision.directory, "src/app.js"), "utf8"),
     "const demo = true;",
@@ -512,6 +535,7 @@ test("single-file local generation binds completed source to the scoped path and
       const body = JSON.parse(options.body);
       assert.equal(body.tools, undefined);
       assert.match(body.messages[0].content, /app\.js/);
+      assert.doesNotMatch(body.messages[0].content, /fictief/);
       return Response.json({
         prompt_eval_count: 7,
         eval_count: 12,

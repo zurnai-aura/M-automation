@@ -83,6 +83,17 @@ export async function inspectWebsite(url, directory, brief, { signal } = {}) {
     );
     for (const id of brief.sections)
       check("section-" + id, (await page.locator("#" + id).count()) === 1);
+    if (brief.serviceHeadings) {
+      for (const service of brief.services) {
+        const heading = page
+          .locator("#services")
+          .getByRole("heading", { name: service, level: 3, exact: true });
+        check(
+          "service-heading-" + service,
+          (await heading.count()) === 1 && (await heading.isVisible()),
+        );
+      }
+    }
     const form = page.getByTestId("contact-form");
     await form.locator("button[type=submit]").click({ timeout: 3000 });
     check(
@@ -101,6 +112,14 @@ export async function inspectWebsite(url, directory, brief, { signal } = {}) {
         /niets(?:\s+is)?\s+verzonden/i.test(
           await page.getByTestId("form-result").innerText(),
         ),
+    );
+    check("stale-form-error", await page.getByTestId("form-error").isHidden());
+    await form.locator("input[name=email]").fill("invalid");
+    await form.locator("button[type=submit]").click();
+    check(
+      "stale-form-result",
+      (await page.getByTestId("form-result").isHidden()) &&
+        (await page.getByTestId("form-error").isVisible()),
     );
     if (brief.quoteBase) {
       await page.getByTestId("quote-service").selectOption("website");

@@ -26,6 +26,14 @@ De gevraagde vervolgrevisie werd vóór inferentie geblokkeerd omdat de geselect
 
 Volgende stap: splits ook revisies op per bestand, test dat de vorige formuliermelding verdwijnt en beoordeel de zichtbare inhoud tegen de briefing. Herhaal daarna de restaurant- en automatiseringsproef voordat betrouwbaarheid of verkoopbaarheid wordt geclaimd.
 
+## Eerste geverifieerde revisie van Veldwerk Bouw
+
+Op 13 december 2026 wijzigde de lokale engine de hoofdtitel naar “Sterke plannen. Heldere afspraken.” en gaf hij elk van de drie diensten een eigen zichtbare tussenkop en toelichting. Na het eerste browserbezoek herstelde hij het formulier in een afzonderlijke JavaScript-stap. De browser testte achtereenvolgens een leeg formulier, geldige invoer en een ongeldig e-mailadres. Zowel de oude foutmelding als de oude succesmelding verdween bij de passende overgang.
+
+Revisie 6 slaagde voor 20 controles op desktop en mobiel. De geslaagde uitvoering duurde 29,1 seconden, met twee lokale modelaanroepen, 1.450 invoertokens, 977 uitvoertokens en USD 0 API-kosten. Er waren eerder twee mislukte reparatieproeven en een onderbroken uitvoering tijdens ontwikkeling. De 29,1 seconden omvatten die eerdere pogingen en ontwikkeltijd niet. Het project wacht op eigenaarreview. Op het screenshot zijn de diensten leesbaar, maar de projectkaarten bevatten nog generieke voorbeeldinhoud.
+
+Herhaal voor een bestaand geverifieerd project met `node scripts/benchmark-production-v2.mjs --one=construction --revise=<project-id>`. Deze modus bewaart het resultaat per taak en behoudt het eerdere basisrapport. Volgende validatie: een ander bedrijfstype, met een visuele of rekenkundige wijziging die onafhankelijk beoordeeld kan worden.
+
 ## Reproduceren
 
 Start de lokale API, de beveiligde MongoDB en de lokale Ollama-server zoals beschreven in [de runtimehandleiding](ai-runtime-v2.md). Met het lokale nulbudgetbeleid actief:

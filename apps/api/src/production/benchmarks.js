@@ -9,6 +9,7 @@ export const productionBriefs = [
     services: ["Seizoensmenu", "Aan tafel", "Ons verhaal"],
     headline: "Een avond om bij stil te staan.",
     revision: {
+      revisionFiles: ["index.html", "style.css"],
       headline: "Proef het ritme van het seizoen.",
       feedback:
         "Vervang de grote titel exact en maak de menukaart beter leesbaar op mobiel.",
@@ -24,6 +25,8 @@ export const productionBriefs = [
     services: ["Renovatie", "Uitbreiding", "Projectbegeleiding"],
     headline: "Ruimte voor een doordacht plan.",
     revision: {
+      revisionFiles: ["index.html"],
+      serviceHeadings: true,
       headline: "Sterke plannen. Heldere afspraken.",
       feedback:
         "Vervang de hoofdtitel exact en verbeter de visuele hiërarchie van de diensten.",
@@ -40,6 +43,7 @@ export const productionBriefs = [
     headline: "Meer ruimte voor het echte werk.",
     quoteBase: 750,
     revision: {
+      revisionFiles: ["index.html", "app.js"],
       headline: "Maak tijd voor wat telt.",
       quoteBase: 900,
       feedback:

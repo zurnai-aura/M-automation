@@ -2,7 +2,7 @@
 
 ## Universal AI Runtime / Production V2
 
-The [new shared runtime](docs/ai-runtime-v2.md) supports task-based privacy, explicit owner-approved paid budgets, endpoint-aware routing/reservations, approved tools and persistent execution loops. The custom client-code workflow writes actual HTML/CSS/JavaScript and runs its **own Chromium QA**. Paid inference remains disabled; the first passing local build and the outstanding revision failure are recorded in [the V2 report](docs/production-v2-validation.md). No commercial service launch is authorized.
+The [new shared runtime](docs/ai-runtime-v2.md) supports task-based privacy, explicit owner-approved paid budgets, endpoint-aware routing/reservations, approved tools and persistent execution loops. The custom client-code workflow writes actual HTML/CSS/JavaScript and runs its **own Chromium QA**. Paid inference remains disabled; the first passing local build and verified revision are recorded in [the V2 report](docs/production-v2-validation.md). No commercial service launch is authorized.
 
 Open [AI infrastructure](http://localhost:5173/#infrastructure). Read the setup and owner-key instructions before approving any policy. The existing template route remains a separate fast option.
 

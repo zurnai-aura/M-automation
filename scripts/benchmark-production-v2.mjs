@@ -60,11 +60,23 @@ if (process.argv.includes("--approve-local-only")) {
   state = await api("");
 }
 const one = process.argv.find((a) => a.startsWith("--one="))?.split("=")[1];
+const existingProject = process.argv
+  .find((arg) => arg.startsWith("--revise="))
+  ?.slice(9);
+if (
+  existingProject &&
+  !state.projects.some(
+    (p) => p.id === existingProject && p.brief?.id === one && p.currentRevision,
+  )
+)
+  throw Error("Use --one=<brief> and --revise=<matching verified project ID>");
+if (one && !state.briefs.some((b) => b.id === one))
+  throw Error("Unknown brief");
 const briefs = state.briefs.filter((b) => !one || b.id === one),
   results = [];
 for (const brief of briefs) {
-  let projectId;
-  for (const revision of [false, true]) {
+  let projectId = existingProject;
+  for (const revision of existingProject ? [true] : [false, true]) {
     if (revision && !projectId) break;
     const queued = await api("/production", {
       benchmarkId: brief.id,
@@ -110,7 +122,9 @@ for (const brief of briefs) {
       );
     await mkdir(".local/production-v2", { recursive: true });
     await writeFile(
-      ".local/production-v2/benchmarks.json",
+      existingProject
+        ? `.local/production-v2/revision-${queued.id}.json`
+        : ".local/production-v2/benchmarks.json",
       JSON.stringify(
         {
           at: new Date().toISOString(),
