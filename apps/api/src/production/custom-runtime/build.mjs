@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 await mkdir("dist", { recursive: true });
 let html = await readFile("src/index.html", "utf8"),
   css = await readFile("src/style.css", "utf8");
@@ -48,6 +48,8 @@ if (
   throw Error(
     "CSS must not fetch external assets or embed executable content.",
   );
+if (html.includes('src="dish.jpg"'))
+  await copyFile("src/dish.jpg", "dist/dish.jpg");
 await writeFile("dist/index.html", html);
 // Shared sizing defaults keep padded fields within their parent without clipping content.
 const sizing = `*, *::before, *::after { box-sizing: border-box; }

@@ -1,6 +1,19 @@
 export const productionBriefs = [
   {
     id: "restaurant",
+    designKit: "seasonal",
+    courses: [
+      {
+        name: "Sint-jakobsschelp",
+        ingredients: ["radijs", "beurre blanc", "bieslookolie"],
+      },
+      {
+        name: "Knolselder",
+        ingredients: ["hazelnoot", "wintertruffel", "salie"],
+      },
+      { name: "Eend", ingredients: ["rode biet", "braam", "jeneverbes"] },
+      { name: "Peer", ingredients: ["vanille", "amandel", "karnemelk"] },
+    ],
     name: "Maison Serein",
     industry: "Premium fictief restaurant",
     style:
@@ -9,7 +22,7 @@ export const productionBriefs = [
     services: ["Seizoensmenu", "Aan tafel", "Ons verhaal"],
     headline: "Een avond om bij stil te staan.",
     revision: {
-      revisionFiles: ["index.html", "style.css"],
+      mobileMenuSize: 18,
       headline: "Proef het ritme van het seizoen.",
       feedback:
         "Vervang de grote titel exact en maak de menukaart beter leesbaar op mobiel.",

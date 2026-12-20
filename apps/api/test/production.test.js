@@ -596,3 +596,41 @@ test("rate revision applies only a confirmed unique price and keeps unrelated JS
     /unambiguous/,
   );
 });
+
+test("seasonal kit validates the supplied menu before composing standalone files", async () => {
+  const { composeRestaurant } =
+    await import("../src/production/restaurant/index.js");
+  const { productionBriefs } = await import("../src/production/benchmarks.js");
+  const brief = productionBriefs.find((b) => b.id === "restaurant");
+  const markup =
+    "<h1>" +
+    brief.headline +
+    "</h1>" +
+    brief.courses
+      .map(
+        (course) =>
+          "<dt>" +
+          course.name +
+          "</dt><dd>" +
+          course.ingredients.join(", ") +
+          "</dd>",
+      )
+      .join("");
+  const files = await composeRestaurant(brief, markup);
+  assert.deepEqual(
+    files.map((f) => f.path),
+    ["index.html", "style.css", "app.js"],
+  );
+  assert.match(files[0].content, /src="dish.jpg"/);
+  await assert.rejects(
+    composeRestaurant(brief, markup.replace("radijs", "kaneel")),
+    /four distinct/,
+  );
+  await assert.rejects(
+    composeRestaurant(
+      brief,
+      markup.replace("radijs", "<script>bad()</script>radijs"),
+    ),
+    /four distinct/,
+  );
+});

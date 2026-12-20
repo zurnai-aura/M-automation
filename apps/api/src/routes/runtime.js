@@ -140,7 +140,14 @@ export function runtimeRouter(store, config) {
         409,
         "A verified matching project is required for revision",
       );
-    if (!req.body.revision && existing)
+    const retry =
+      existing?.kind === "custom-static" &&
+      existing.status === "failed" &&
+      existing.currentRevision === 0 &&
+      existing.brief.id === base.id &&
+      req.body.gateway === "ollama" &&
+      req.body.privacy === "local-only";
+    if (!req.body.revision && existing && !retry)
       throw new HttpError(409, "Use a new project for independent benchmark");
     const { revision: revisionSpec, ...baseline } = base;
     const brief = req.body.revision
@@ -234,9 +241,9 @@ export function runtimeRouter(store, config) {
       files: await Promise.all(
         manifest.files.map(async (f) => ({
           path: f.path,
-          encoding: f.path.endsWith(".png") ? "base64" : "utf8",
+          encoding: /\.(png|jpg)$/.test(f.path) ? "base64" : "utf8",
           content: (await readFile(path.join(dir, f.path))).toString(
-            f.path.endsWith(".png") ? "base64" : "utf8",
+            /\.(png|jpg)$/.test(f.path) ? "base64" : "utf8",
           ),
         })),
       ),

@@ -10,6 +10,7 @@ const types = {
   "privacy.html": "text/html; charset=utf-8",
   "style.css": "text/css",
   "app.js": "text/javascript",
+  "dish.jpg": "image/jpeg",
   "garden.svg": "image/svg+xml",
 };
 export function createPreviewServer(store) {

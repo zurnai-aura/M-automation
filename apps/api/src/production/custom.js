@@ -15,6 +15,7 @@ import { projectPath } from "./files.js";
 import { runRestricted } from "./sandbox.js";
 import { inspectWebsite } from "./browser-qa.js";
 import { checkpoint } from "./git.js";
+import { composeRestaurant, menuRequest } from "./restaurant/index.js";
 export const customSources = ["index.html", "style.css", "app.js"];
 const quoteControls = `
 <label>Dienst<select data-testid="quote-service"><option value="website">Website</option><option value="automation">Automatisering</option></select></label>
@@ -70,7 +71,14 @@ async function readCustomSources(directory) {
 }
 export async function customManifest(directory) {
   const files = [];
-  for (const name of exportFiles) {
+  const brief = JSON.parse(
+    await readFile(path.join(directory, "brief.json"), "utf8"),
+  );
+  const names =
+    brief.designKit === "seasonal"
+      ? [...exportFiles, "src/dish.jpg", "dist/dish.jpg"]
+      : exportFiles;
+  for (const name of names) {
     const f = path.join(directory, name);
     if ((await realpath(f)) !== f)
       throw new HttpError(403, "Symlink artifact rejected");
@@ -132,7 +140,7 @@ export function customWorkflow(store, config) {
         },
       },
     },
-    async execute(args, { directory, targetFile, rateChange }) {
+    async execute(args, { directory, targetFile, rateChange, task }) {
       fields(args, ["files"]);
       if (
         !Array.isArray(args.files) ||
@@ -151,6 +159,15 @@ export function customWorkflow(store, config) {
         throw new HttpError(403, "Write outside this step's file scope");
       if (Buffer.byteLength(JSON.stringify(args)) > 80000)
         throw new HttpError(400, "Source bundle exceeds 80 KB");
+      if (task?.brief.designKit === "seasonal") {
+        if (
+          args.files.length !== 1 ||
+          args.files[0].path !== "index.html" ||
+          typeof args.files[0].content !== "string"
+        )
+          throw new HttpError(422, "Expected restaurant HTML only");
+        args.files = await composeRestaurant(task.brief, args.files[0].content);
+      }
       const src = path.join(directory, "src");
       if ((await realpath(src)) !== src)
         throw new HttpError(403, "Symlink source directory rejected");
@@ -276,6 +293,16 @@ export function customWorkflow(store, config) {
           );
         }
       }
+      if (task.brief.designKit === "seasonal") {
+        await copyFile(
+          new URL("./restaurant/dish.jpg", import.meta.url),
+          path.join(directory, "src/dish.jpg"),
+        );
+        await writeFile(
+          path.join(directory, "README.md"),
+          "# Restaurant concept\n\nAI menu and local seasonal design kit with an AI-generated dish photo. Node 24: npm run build, then npm start. Local validation only, no reservations sent.\n",
+        );
+      }
       const previousBrief =
         task.revision && previous && task.brief.quoteBase
           ? JSON.parse(
@@ -295,6 +322,7 @@ export function customWorkflow(store, config) {
         revision,
         projectId: task.projectId,
         revisionFiles:
+          task.brief.designKit !== "seasonal" &&
           task.revision &&
           (task.routing.gateway === "ollama" ||
             task.routing.privacy === "local-only")
@@ -312,6 +340,10 @@ export function customWorkflow(store, config) {
     },
     async messages(task, context, errors) {
       const sources = await readCustomSources(context.directory);
+      if (task.brief.designKit === "seasonal") {
+        context.targetFile = "index.html";
+        return menuRequest(task.brief, sources[0].content, errors);
+      }
       const next = sources.find((file) => file.missing);
       const local =
         task.routing.gateway === "ollama" ||

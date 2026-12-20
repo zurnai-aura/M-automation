@@ -75,7 +75,18 @@ if (one && !state.briefs.some((b) => b.id === one))
 const briefs = state.briefs.filter((b) => !one || b.id === one),
   results = [];
 for (const brief of briefs) {
-  let projectId = existingProject;
+  // Reuse an unsuccessful local workspace, retaining previous attempts in numbered directories.
+  let projectId =
+    existingProject ||
+    state.projects.find(
+      (p) =>
+        p.brief.id === brief.id &&
+        p.status === "failed" &&
+        p.currentRevision === 0 &&
+        state.tasks.some(
+          (t) => t.id === p.latestTaskId && t.routing.gateway === "ollama",
+        ),
+    )?.id;
   for (const revision of existingProject ? [true] : [false, true]) {
     if (revision && !projectId) break;
     const queued = await api("/production", {

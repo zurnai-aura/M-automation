@@ -160,12 +160,48 @@ export async function inspectWebsite(url, directory, brief, { signal } = {}) {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    if (brief.designKit === "seasonal")
+      await page.reload({ waitUntil: "load" });
     await page.screenshot({
       path: path.join(qa, "desktop.png"),
       fullPage: true,
     });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(url, { waitUntil: "networkidle", timeout: 10000 });
+    if (brief.designKit === "seasonal") {
+      const photo = page.locator("figure img");
+      check(
+        "dish-loaded",
+        (await photo.isVisible()) &&
+          (await photo.evaluate((img) => img.naturalWidth >= 1000)),
+      );
+      const courses = page.locator("#menu dd");
+      const minimum = brief.mobileMenuSize || 16;
+      check(
+        "mobile-menu-readability",
+        (await courses.count()) === 4 &&
+          (await courses.evaluateAll(
+            (items, size) =>
+              items.every(
+                (item) =>
+                  item.offsetHeight &&
+                  parseFloat(getComputedStyle(item).fontSize) >= size,
+              ),
+            minimum,
+          )),
+      );
+      await page.locator(".intro .cta").click();
+      check(
+        "reservation-link",
+        new URL(page.url()).hash === "#contact" &&
+          (await page.getByTestId("contact-form").isVisible()),
+      );
+      await page.goto(url, { waitUntil: "load" });
+      await page.screenshot({
+        path: path.join(qa, "mobile.png"),
+        fullPage: true,
+      });
+    }
     const toggle = page.getByTestId("menu-toggle");
     await toggle.click({ timeout: 3000 });
     check(
@@ -203,10 +239,11 @@ export async function inspectWebsite(url, directory, brief, { signal } = {}) {
         .locator("img")
         .evaluateAll((images) => images.every((i) => i.hasAttribute("alt"))),
     );
-    await page.screenshot({
-      path: path.join(qa, "mobile.png"),
-      fullPage: true,
-    });
+    if (brief.designKit !== "seasonal")
+      await page.screenshot({
+        path: path.join(qa, "mobile.png"),
+        fullPage: true,
+      });
     check("no-runtime-errors", errors.length === 0, errors);
     check("no-external-network", blocked.length === 0, blocked);
     const timing = await page.evaluate(() => {

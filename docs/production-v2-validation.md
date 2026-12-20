@@ -62,3 +62,18 @@ Bij deze lokale revisie verifieert de engine de voorgestelde prijsregel en past 
 De desktopweergave toont een kaal getal, aaneengesloten navigatielinks en losstaande opsommingstekens. Voor een commerciële proef zijn ook expliciete euro-opmaak, zichtbare uitleg over de eenmalige supportbijdrage, controle op ongeldige aantallen en een ontwerpbeoordeling nodig. De proef verstuurt geen aanvragen.
 
 Reproduceren via `node scripts/benchmark-production-v2.mjs --one=service` met de lokale configuratie uit de runtimehandleiding.
+
+## Maison Serein, 21 december 2026
+
+De restaurantproef gebruikt een herbruikbare vormgeving met een lokaal gegenereerd project per uitvoering. De briefing bevat de vier gerechten en hun ingrediënten. Ollama levert de titel en de HTML voor de gangen. De engine controleert die invoer en combineert ze met een vooraf ontworpen pagina, eigen typografie, navigatie, formulierlogica en een vooraf met ImageGen gemaakte gerechtfoto. De eigenaar kan het resultaat als zelfstandige site beoordelen. Deze meting bewijst geen vrije ontwerpgeneratie door het lokale model.
+
+Bij de eerste visuele beoordeling brak de titel onhandig af en pasten de voorgestelde ingrediënten onvoldoende bij de foto. De definitieve uitvoering gebruikte een compactere titel, een expliciete ingrediëntenlijst en meer ruimte tussen formulierlabels en focusranden. De revisie wijzigde de titel en vergrootte de ingrediënten op mobiel van 16 naar 18 pixels. De engine testte de afbeelding, vier zichtbare gangen, de link naar de aanvraag, validatie, navigatie en schermbreedte.
+
+| Uitvoering | Geslaagde controles | Tijd | Lokale modelaanroepen |
+|---|---:|---:|---:|
+| Basis | 20 van 20 | 8,43 s | 1 |
+| Revisie | 20 van 20 | 8,35 s | 1 |
+
+De lokale modelaanroepen kostten USD 0 aan API-gebruik. De meting omvat geen ontwerpwerk, beeldgeneratie, eerdere proeven, stroom of visuele review. Beide screenshots zijn handmatig beoordeeld. De aanvraag is een lokale demonstratie. Voor gebruik door een restaurant ontbreken nog bevestigde openingstijden, prijzen, echte beelden en een koppeling met de beschikbaarheid en het reserveringssysteem.
+
+Reproduceer met `node scripts/benchmark-production-v2.mjs --one=restaurant`. Als er een mislukte lokale proef van dezelfde soort zonder geverifieerde versie bestaat, gebruikt het script een nieuwe genummerde map binnen dat project. Eerdere pogingen blijven bewaard. De lokale projectlimiet blijft gelden.

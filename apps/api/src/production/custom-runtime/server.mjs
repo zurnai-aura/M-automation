@@ -4,6 +4,7 @@ const files = {
   "/": "index.html",
   "/index.html": "index.html",
   "/style.css": "style.css",
+  "/dish.jpg": "dish.jpg",
   "/app.js": "app.js",
 };
 http
@@ -21,7 +22,9 @@ http
           ? "text/html"
           : file.endsWith(".css")
             ? "text/css"
-            : "text/javascript",
+            : file.endsWith(".jpg")
+              ? "image/jpeg"
+              : "text/javascript",
         "Content-Security-Policy":
           "default-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'",
       });
