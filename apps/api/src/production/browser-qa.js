@@ -122,19 +122,37 @@ export async function inspectWebsite(url, directory, brief, { signal } = {}) {
         (await page.getByTestId("form-error").isVisible()),
     );
     if (brief.quoteBase) {
-      await page.getByTestId("quote-service").selectOption("website");
-      await page.getByTestId("quote-units").fill("2");
-      await page.getByTestId("quote-support").check();
-      await page.getByTestId("quote-calculate").click();
-      const actual = await page.getByTestId("quote-total").innerText();
-      const normalized = actual.replace(/[^0-9]/g, "");
-      const expected = brief.quoteBase * 2 + 120;
-      check(
-        "independent-quote-formula",
-        normalized === String(expected) ||
-          normalized === String(expected) + "00",
-        { expected, actual },
-      );
+      const total = page.getByTestId("quote-total");
+      for (const [service, rate] of [
+        ["website", brief.quoteBase],
+        ["automation", 950],
+      ]) {
+        await page.getByTestId("quote-service").selectOption(service);
+        for (const [units, support] of [
+          [1, false],
+          [2, true],
+          [2, false],
+          [10, true],
+        ]) {
+          await page.getByTestId("quote-units").fill(String(units));
+          await page.getByTestId("quote-support").setChecked(support);
+          await page.getByTestId("quote-calculate").click();
+          const expected = rate * units + (support ? 120 : 0);
+          const actual = await total.innerText();
+          const amounts = actual.match(/[-+−]?\s*\d+(?:[.,\s]\d+)*/gu) || [];
+          const amount = amounts[0]
+            ?.trim()
+            .replace(/([.,]00)$/, "")
+            .replace(/[.,\s](?=\d{3}$)/, "");
+          check(
+            `quote-${service}-${units}-${support ? "support" : "base"}`,
+            (await total.isVisible()) &&
+              amounts.length === 1 &&
+              amount === String(expected),
+            { expected, actual },
+          );
+        }
+      }
     }
     check(
       "desktop-no-overflow",

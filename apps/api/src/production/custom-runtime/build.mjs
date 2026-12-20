@@ -49,7 +49,12 @@ if (
     "CSS must not fetch external assets or embed executable content.",
   );
 await writeFile("dist/index.html", html);
-await writeFile("dist/style.css", css);
+// Shared sizing defaults keep padded fields within their parent without clipping content.
+const sizing = `*, *::before, *::after { box-sizing: border-box; }
+body { overflow-wrap: anywhere; }
+input, textarea, select, button, img, svg { max-width: 100%; }
+`;
+await writeFile("dist/style.css", sizing + css);
 await writeFile("dist/app.js", js);
 console.log(
   JSON.stringify({

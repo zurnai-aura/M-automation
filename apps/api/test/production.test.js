@@ -559,3 +559,40 @@ test("single-file local generation binds completed source to the scoped path and
   assert.deepEqual(truncated.toolCalls, []);
   assert.equal(truncated.usage.outputTokens, 12);
 });
+
+test("local quote production repairs missing service controls before writing CSS", async (t) => {
+  const { customWorkflow } = await import("../src/production/custom.js");
+  const wf = customWorkflow(null, config);
+  const { dir } = await workspace(t);
+  const context = { directory: dir };
+  const task = { brief: { quoteBase: 750 }, routing: { gateway: "ollama" } };
+  const initial = await wf.messages(task, context, []);
+  const controls = JSON.parse(initial.at(-1).content).requiredQuoteControls;
+  const html = path.join(dir, "src/index.html");
+  await writeFile(html, controls.replace("quote-service", "missing"));
+  assert.equal((await wf.verify(task, context)).passed, false);
+  await wf.messages(task, context, ["missing-calculator-controls"]);
+  assert.equal(context.targetFile, "index.html");
+  await writeFile(html, controls);
+  assert.equal((await wf.verify(task, context)).pending, true);
+  await wf.messages(task, context, []);
+  assert.equal(context.targetFile, "style.css");
+});
+
+test("rate revision applies only a confirmed unique price and keeps unrelated JS intact", async () => {
+  const { applyRateChange } = await import("../src/production/custom.js");
+  const original = "updateQuote();\nbase = 750;\nother = 950;";
+  const proposed = "updateBroken(\nbase = 900;\nother = 0;";
+  assert.equal(
+    applyRateChange(original, proposed, 750, 900),
+    original.replace("750", "900"),
+  );
+  assert.throws(
+    () => applyRateChange(original, original, 750, 900),
+    /requested price/,
+  );
+  assert.throws(
+    () => applyRateChange(original + "\nextra = 750;", proposed, 750, 900),
+    /unambiguous/,
+  );
+});

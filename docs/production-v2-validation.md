@@ -43,3 +43,22 @@ node scripts/benchmark-production-v2.mjs --one=construction
 ```
 
 Dit commando vraagt bij een geslaagde basisversie ook één revisie aan. De volledige metingen en eventuele private preview staan lokaal in `.local/production-v2/benchmarks.json`. API-kosten zijn afzonderlijk van elektriciteit, hardware, ontwikkeltijd en eigenaarreview. Functionele browserchecks meten geen esthetische kwaliteit.
+
+## Forma Flow, 21 december 2026
+
+De lokale engine bouwde een fictieve prijsindicatie en wijzigde de hoofdtitel en het websitetarief. De basisversie en revisie 3 slaagden elk voor 25 Chromium-controles, inclusief acht prijsberekeningen per versie. Een aparte regressietest wijzigde het automatiseringstarief opzettelijk en detecteerde alle vier foutieve bedragen.
+
+| Aantal en optie | Website vooraf | Website na revisie | Automatisering in beide versies |
+|---|---:|---:|---:|
+| 1 | €750 | €900 | €950 |
+| 2 met support | €1.620 | €1.920 | €2.020 |
+| 2 zonder support | €1.500 | €1.800 | €1.900 |
+| 10 met support | €7.620 | €9.120 | €9.620 |
+
+De basisversie duurde 71,7 seconden met vier lokale modelaanroepen. De geslaagde revisie duurde 30,6 seconden met twee aanroepen. Beide kostten USD 0 aan API-gebruik. De tijden sluiten eerdere mislukte pogingen en ontwikkeltijd uit. Eerdere versies misten bedieningselementen of faalden op mobiel. De eerste tariefrevisie maakte een syntaxfout bij de supportoptie.
+
+Bij deze lokale revisie verifieert de engine de voorgestelde prijsregel en past alleen de unieke oude prijs in het oorspronkelijke script aan. Bij meerdere mogelijke bedragen weigert de stap de wijziging. De JavaScript-diff bevestigde dat alleen 750 naar 900 veranderde. Deze aanpak vereist een herkenbare numerieke constante. Hij is nog niet gevalideerd voor externe prijstabellen of meerdere valuta.
+
+De desktopweergave toont een kaal getal, aaneengesloten navigatielinks en losstaande opsommingstekens. Voor een commerciële proef zijn ook expliciete euro-opmaak, zichtbare uitleg over de eenmalige supportbijdrage, controle op ongeldige aantallen en een ontwerpbeoordeling nodig. De proef verstuurt geen aanvragen.
+
+Reproduceren via `node scripts/benchmark-production-v2.mjs --one=service` met de lokale configuratie uit de runtimehandleiding.
