@@ -102,3 +102,70 @@ test("owner copy survives rewrites and measured heading sizes become viewport ru
   assert.match(css, /max-width:320px/);
   assert.match(css, /30px/);
 });
+
+test("visual review restores and retests the original on ties or broken candidates", async (t) => {
+  const { reviewDesign } = await import("../src/production/design/reviewer.js");
+  const { mkdtemp, mkdir, readFile, writeFile, rm } =
+    await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const root = await mkdtemp(tmpdir() + "/visual-");
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(root + "/qa");
+  await mkdir(root + "/src");
+  for (const [winner, broken, selected, swap = false] of [
+    ["tie", false, "original"],
+    ["A", true, "original"],
+    ["B", false, "candidate"],
+    ["A", false, "candidate", true],
+    ["B", false, "original", true],
+  ]) {
+    const css = root + "/src/style.css",
+      sheet = root + "/qa/review.jpg";
+    await writeFile(css, "original");
+    await writeFile(sheet, "before");
+    await writeFile(root + "/qa/action.jpg", "before");
+    let runs = 0,
+      calls = 0;
+    const result = await reviewDesign(
+      root,
+      { passed: true, buttonSizes: [{ width: 160 }] },
+      async (_, review) => {
+        calls++;
+        assert.equal(review.images.length, calls);
+        if (calls === 2)
+          assert.equal(review.images[0].toString(), swap ? "after" : "before");
+        return {
+          content: JSON.stringify({
+            observation: "test",
+            change: "strongerAction",
+            winner,
+          }),
+        };
+      },
+      async () => {
+        runs++;
+        const changed = (await readFile(css, "utf8")) !== "original";
+        await writeFile(root + "/qa/action.jpg", changed ? "after" : "before");
+        await writeFile(sheet, changed ? "after" : "before");
+        return {
+          passed: !(changed && broken),
+          failures: [],
+          buttonSizes: [{ width: 200 }],
+        };
+      },
+      swap,
+    );
+    if (!broken)
+      assert.equal(
+        result.visualReview.buttonSizes.A[0].width,
+        swap ? 200 : 160,
+      );
+    assert.equal(result.visualReview.selected, selected);
+    assert.equal(runs, selected === "candidate" ? 1 : 2);
+    assert.equal(calls, broken ? 1 : 2);
+    assert.equal(
+      (await readFile(css, "utf8")) === "original",
+      selected === "original",
+    );
+  }
+});

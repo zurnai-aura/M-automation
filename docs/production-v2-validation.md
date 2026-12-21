@@ -93,3 +93,15 @@ Dezelfde componenten en ontwerpregels leverden drie verschillende pagina's. Olla
 Chromium controleert onder meer het contrast van de hoofdknop, regels in de titel, minimale hoogte van bedieningsknoppen, beeldweergave en horizontale overflow op 320, 390, 820 en 1440 pixels. De eerste lange titel van Helder paste onvoldoende op mobiel. De engine mat passende lettergroottes, schreef CSS met 36 px bij 390 px en 30 px bij 320 px en bouwde en testte opnieuw. Per modelstap is één gerichte CSS-correctieronde mogelijk. De bestaande model- en tijdslimieten begrenzen verdere pogingen. Voor mislukte concepten blijft ruimte in de administratie met maximaal 50 projectrecords en 25 actieve of reeds geverifieerde projecten bij nieuwe maatwerkprojecten.
 
 Eerdere proeven met volledig gegenereerde tekst leverden dubbele diensttitels op. De browsercontrole signaleerde dat, waarna het model de teksten herschreef met behoud van de vormgeving. Ook na die stap kwamen taalfouten voor. De drie eindproeven gebruikten daarom vooraf geredigeerde teksten. Elke eindproef gebruikte één lokale modelaanroep en USD 0 API-budget. Ontwikkeltijd, voorafgaande proeven, beelden, energie en redactie vallen buiten deze meting. De schermcontroles geven geen oordeel over feitelijke juistheid, merkfit of taalniveau. Menselijke eindcontrole blijft nodig.
+
+## Lokale beeldbeoordeling op drie bestaande ontwerpen
+
+Qwen3-VL 4B zag op volledige pagina's drie keer geen verschil ondanks gewijzigde beelden. Daarom kreeg de vergelijking bij knopwijzigingen ook uitsneden. Na een gemiste wijziging bij Studio Lijn zijn daar de exacte knopmaten uit Chromium aan toegevoegd.
+
+| Synthetische proef | Laatste duur | Uitkomst | Browserchecks |
+| --- | ---: | --- | ---: |
+| Studio Lijn | 16,5 s | Mobiele hoofdknop van 181 × 55 naar 351 × 58 CSS-pixels bij 390 px schermbreedte | 42/42 |
+| Atelier Linde | 20,2 s | Bredere mobiele knop gekozen op basis van uitsneden, vóór toevoeging van metingen | 42/42 |
+| Helder | 27,5 s | Typografische wijziging onbeslist, origineel hersteld en opnieuw getest | 42/42 |
+
+Per laatste uitvoering twee lokale modelaanroepen, USD 0 API-kosten en geen handmatige aanpassing tijdens de uitvoering. Dit sluit ontwikkeling, eerdere pogingen, energie en eindcontrole uit. De beoordelaar verwart soms grootte met contrast en ziet subtiele typografieverschillen over het hoofd. Beide gekozen varianten betroffen dezelfde soort wijziging. Deze proef toont geen aantoonbare conversiewinst of algemene ontwerpkwaliteit aan.

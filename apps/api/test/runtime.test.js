@@ -442,3 +442,26 @@ test("reusable engine repairs a failed tool result with persistent task context 
     ),
   );
 });
+
+test("screenshot review rejects cloud routing, ordinary text models and non-image input", async () => {
+  const { gateway, catalog } = await setup(defaultPolicy());
+  const review = { images: [Buffer.from([255, 216, 1])], schema: {} };
+  const vision = {
+    ...task,
+    category: "vision",
+    privacy: "local-only",
+    gateway: "ollama",
+  };
+  await assert.rejects(
+    gateway.execute({ ...vision, gateway: "openrouter" }, [], [], { review }),
+    /Media execution/,
+  );
+  await assert.rejects(
+    gateway.execute(vision, [], [], {
+      review: { images: [Buffer.from("plain")] },
+    }),
+    /JPEG/,
+  );
+  catalog.models = async () => ({ models: [{ ...model, gateway: "ollama" }] });
+  await assert.rejects(gateway.execute(vision, [], [], { review }), /No model/);
+});

@@ -23,6 +23,8 @@ export async function rankModels(
         (!task.gateway || m.gateway === task.gateway) &&
         !(task.privacy === "local-only" && m.gateway !== "ollama") &&
         m.inputModalities.includes("text") &&
+        (task.category !== "vision" ||
+          (m.gateway === "ollama" && m.inputModalities.includes("image"))) &&
         m.outputModalities.includes("text") &&
         m.supportedParameters.includes("max_tokens") &&
         (!task.toolsRequired || m.supportedParameters.includes("tools")),

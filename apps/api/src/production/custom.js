@@ -1,3 +1,4 @@
+import { reviewDesign } from "./design/reviewer.js";
 import {
   composeDesign,
   designMessages,
@@ -322,7 +323,20 @@ export function customWorkflow(store, config) {
         "# Synthetic custom website\n\nReal AI-generated HTML/CSS/JavaScript, no fixed renderer and no runtime dependencies. Node 24: npm run build; npm start; http://127.0.0.1:4322. All companies, prices and results are synthetic. Forms produce local summaries only; nothing is sent. No commercial launch or owner delivery approval.\n",
       );
       if (task.revision && previous) {
-        for (const file of customSources) {
+        const sources = [...customSources];
+        if (task.reviewOnly) {
+          const prior = path.join(
+            projectPath(task.projectId),
+            `revision-${previous}`,
+          );
+          const manifest = await customManifest(prior);
+          if (manifest.hash !== task.sourceHash)
+            throw new HttpError(409, "Source changed since QA");
+          sources.push("design.json");
+          if (manifest.files.some((f) => f.path === "src/cover.jpg"))
+            sources.push("cover.jpg");
+        }
+        for (const file of sources) {
           await copyFile(
             path.join(
               projectPath(task.projectId),
@@ -368,6 +382,7 @@ export function customWorkflow(store, config) {
         revision,
         projectId: task.projectId,
         revisionFiles:
+          !task.reviewOnly &&
           task.brief.designKit !== "seasonal" &&
           task.revision &&
           (task.routing.gateway === "ollama" ||
@@ -651,6 +666,11 @@ export function customWorkflow(store, config) {
       if (context.copyIssues && qa.passed) qa.rewritten = context.copyIssues;
       context.failures = qa.failures;
       return { ...qa, syntax, build };
+    },
+    async review(task, context, qa, ask) {
+      return reviewDesign(context.directory, qa, ask, () =>
+        this.verify(task, context, true),
+      );
     },
     async finalize(task, context, qa) {
       // Checkpoint actual generated files; no hooks, remotes or generated scripts executed by Git.

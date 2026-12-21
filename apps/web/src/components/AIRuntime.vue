@@ -2,6 +2,7 @@
 import { ref, onMounted, onUnmounted } from "vue";
 import { request } from "../api.js";
 const ownerKey = ref("");
+const visualReview = ref(true);
 const design = ref({
   name: "",
   industry: "",
@@ -19,6 +20,7 @@ const design = ref({
 async function generateDesign() {
   const result = await act("/design", {
     brief: design.value,
+    visualReview: visualReview.value,
     requestId: newId(),
   });
   if (result)
@@ -290,6 +292,10 @@ onUnmounted(() => clearInterval(timer));
             }}<input v-model.trim="design.copy[key]" maxlength="200"
           /></label>
         </details>
+        <label
+          ><input type="checkbox" v-model="visualReview" /> Lokale
+          AI-beeldcontrole met maximaal twee extra modelaanroepen</label
+        >
         <button
           :disabled="
             busy ||
@@ -379,6 +385,32 @@ onUnmounted(() => clearInterval(timer));
       >
         Verwerk benchmarkrevisie
       </button>
+      <button
+        v-else-if="p.currentRevision"
+        :disabled="
+          busy ||
+          data.emergencyStop ||
+          !data.activePolicyId ||
+          data.tasks.some((t) => ['queued', 'running'].includes(t.status))
+        "
+        @click="act('/design', { requestId: newId(), reviewProjectId: p.id })"
+      >
+        Beoordeel en verbeter ontwerp
+      </button>
+      <div v-if="p.qa?.visualReview">
+        <h4>Visuele beoordeling · {{ p.qa.visualReview.critique.model }}</h4>
+        <p>{{ p.qa.visualReview.critique.observation }}</p>
+        <p v-if="p.qa.visualReview.comparison">
+          {{ p.qa.visualReview.comparison.observation }}
+        </p>
+        <p>
+          {{
+            p.qa.visualReview.selected === "candidate"
+              ? "Aangepast ontwerp geselecteerd"
+              : "Oorspronkelijk ontwerp behouden"
+          }}
+        </p>
+      </div>
       <details v-if="p.qa">
         <summary>Onafhankelijke browserchecks</summary>
         <pre>{{ JSON.stringify(p.qa, null, 2) }}</pre>

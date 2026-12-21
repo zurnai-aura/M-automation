@@ -52,6 +52,97 @@ export function createAgentEngine(store, config, gateway) {
         16,
         activePolicy(store.read()).policy.limits.maxSteps,
       );
+      let publishing = false;
+      async function publish(qa, modelId, steps) {
+        publishing = true;
+        const checkPolicy = () => {
+          const row = allowed(store.read(), context.stopEpoch);
+          if (row.id !== task.policyId || controller.signal.aborted)
+            throw new HttpError(409, "Execution stopped or policy changed");
+          return row.policy;
+        };
+        checkPolicy();
+        if (task.brief?.visualReview) {
+          qa = await workflow.review(
+            task,
+            context,
+            qa,
+            async (messages, review) => {
+              const policy = checkPolicy();
+              if (++steps > maxSteps)
+                throw new HttpError(
+                  409,
+                  "No approved step left for screenshot comparison",
+                );
+              return gateway.execute(
+                {
+                  gateway: "ollama",
+                  privacy: "local-only",
+                  dataClass: "synthetic",
+                  category: "vision",
+                  agentId: "visual-review",
+                  projectId: task.projectId,
+                  automationId: task.automationId,
+                  executionId: id,
+                  iteration: steps,
+                  maxOutputTokens: Math.min(450, policy.limits.maxOutputTokens),
+                },
+                messages,
+                [],
+                { signal: controller.signal, review },
+              );
+            },
+          );
+          await event(id, "visual-review", qa.visualReview);
+        }
+        checkPolicy();
+        await workflow.finalize(task, context, qa);
+        await store.mutate((s) => {
+          const t = s.ai.runtime.tasks.find((t) => t.id === id);
+          t.status = "awaiting-review";
+          t.finishedAt = new Date().toISOString();
+          t.elapsedMs = Date.now() - started;
+          const calls = s.ai.runtime.calls.filter((c) => c.executionId === id);
+          t.metrics = {
+            calls: calls.length,
+            inputTokens: calls.reduce(
+              (n, c) => n + (c.usage?.inputTokens || 0),
+              0,
+            ),
+            outputTokens: calls.reduce(
+              (n, c) => n + (c.usage?.outputTokens || 0),
+              0,
+            ),
+            costMicros: calls.reduce(
+              (n, c) => n + (c.usage?.costMicros || 0),
+              0,
+            ),
+            humanInterventionsDuringRun: 0,
+            measurement:
+              "engine-observed run only; excludes setup/engineering and owner review",
+          };
+          s.ai.runtime.benchmarks.push({
+            taskId: id,
+            modelId: modelId || qa.visualReview.critique.model,
+            category: task.reviewOnly ? "vision" : task.routing.category,
+            workflow: task.workflow,
+            passed: true,
+            elapsedMs: t.elapsedMs,
+            costMicros: t.metrics.costMicros,
+            humanInterventions: 0,
+            designQuality: qa.visualReview ? "locally-reviewed" : "unmeasured",
+            at: t.finishedAt,
+          });
+        });
+      }
+      if (task.reviewOnly) {
+        const baseline = await workflow.verify(task, context);
+        await event(id, "independent-verification", baseline);
+        if (!baseline.passed)
+          throw new HttpError(422, "Existing design failed recheck");
+        await publish(baseline, null, 0);
+        return;
+      }
       for (let iteration = 1; iteration <= maxSteps; iteration++) {
         const policy = allowed(store.read(), context.stopEpoch);
         if (controller.signal.aborted)
@@ -148,51 +239,10 @@ export function createAgentEngine(store, config, gateway) {
               422,
               JSON.stringify(qa.failures).slice(0, 3500),
             );
-          if (controller.signal.aborted)
-            throw new HttpError(409, "Cancelled before publication");
-          allowed(store.read(), context.stopEpoch);
-          await workflow.finalize(task, context, qa);
-          await store.mutate((s) => {
-            const t = s.ai.runtime.tasks.find((t) => t.id === id);
-            t.status = "awaiting-review";
-            t.finishedAt = new Date().toISOString();
-            t.elapsedMs = Date.now() - started;
-            const calls = s.ai.runtime.calls.filter(
-              (c) => c.executionId === id,
-            );
-            t.metrics = {
-              calls: calls.length,
-              inputTokens: calls.reduce(
-                (n, c) => n + (c.usage?.inputTokens || 0),
-                0,
-              ),
-              outputTokens: calls.reduce(
-                (n, c) => n + (c.usage?.outputTokens || 0),
-                0,
-              ),
-              costMicros: calls.reduce(
-                (n, c) => n + (c.usage?.costMicros || 0),
-                0,
-              ),
-              humanInterventionsDuringRun: 0,
-              measurement:
-                "engine-observed run only; excludes setup/engineering and owner review",
-            };
-            s.ai.runtime.benchmarks.push({
-              taskId: id,
-              modelId: response.modelId,
-              category: task.routing.category,
-              workflow: task.workflow,
-              passed: true,
-              elapsedMs: t.elapsedMs,
-              costMicros: t.metrics.costMicros,
-              humanInterventions: 0,
-              designQuality: "unmeasured",
-              at: t.finishedAt,
-            });
-          });
+          await publish(qa, response.modelId, iteration);
           return;
         } catch (error) {
+          if (publishing) throw error;
           errors = [
             error instanceof HttpError
               ? error.message

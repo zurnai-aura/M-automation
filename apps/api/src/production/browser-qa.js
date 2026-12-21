@@ -1,3 +1,4 @@
+import { makeReviewSheet } from "./design/reviewer.js";
 import { measureDesign, designChecks } from "./design/quality.js";
 import { chromium } from "playwright";
 import path from "node:path";
@@ -187,6 +188,17 @@ export async function inspectWebsite(url, directory, brief, { signal } = {}) {
     );
     if (brief.id === "design" || brief.designKit === "seasonal")
       await page.reload({ waitUntil: "load" });
+    const actionCenter = () =>
+      page.locator(".hero .action").evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        return [
+          rect.left + scrollX + rect.width / 2,
+          rect.top + scrollY + rect.height / 2,
+          Math.round(rect.width),
+          Math.round(rect.height),
+        ];
+      });
+    const centers = brief.visualReview ? [await actionCenter()] : [];
     await page.screenshot({
       path: path.join(qa, "desktop.png"),
       fullPage: true,
@@ -232,6 +244,7 @@ export async function inspectWebsite(url, directory, brief, { signal } = {}) {
         path: path.join(qa, "mobile.png"),
         fullPage: true,
       });
+    if (brief.visualReview) centers.push(await actionCenter());
     const toggle = page.getByTestId("menu-toggle");
     await toggle.click({ timeout: 3000 });
     check(
@@ -285,11 +298,16 @@ export async function inspectWebsite(url, directory, brief, { signal } = {}) {
           }
         : null;
     });
+    if (brief.visualReview && failures.length === 0)
+      await makeReviewSheet(browser, qa, centers);
     const result = {
       passed: failures.length === 0,
       checks,
       failures,
       timing,
+      ...(brief.visualReview && {
+        buttonSizes: centers.map(([, , width, height]) => ({ width, height })),
+      }),
       screenshots: ["qa/desktop.png", "qa/mobile.png"],
       scope:
         "platform-run Chromium functional checks at 1440/390px; no aesthetic score, WCAG certification or production-network performance claim",

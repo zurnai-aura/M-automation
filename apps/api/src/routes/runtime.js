@@ -114,15 +114,34 @@ export function runtimeRouter(store, config) {
     res.json({ stopped: req.body.stopped });
   });
   router.post("/ai/runtime/design", async (req, res) => {
-    fields(req.body, ["brief", "requestId"]);
-    const brief = designBrief(req.body.brief);
-    const projectId = randomUUID();
+    fields(req.body, ["brief", "requestId", "visualReview", "reviewProjectId"]);
+    const reviewOnly = req.body.reviewProjectId !== undefined;
+    const projectId = reviewOnly ? req.body.reviewProjectId : randomUUID();
+    const previous =
+      reviewOnly &&
+      store
+        .read()
+        .production.projects.find(
+          (p) =>
+            p.id === projectId &&
+            p.kind === "custom-static" &&
+            p.brief.id === "design" &&
+            p.currentRevision,
+        );
+    if (reviewOnly && (!previous || req.body.brief))
+      throw new HttpError(409, "Verified design required");
+    const brief = reviewOnly
+      ? { ...previous.brief }
+      : designBrief(req.body.brief);
+    brief.visualReview = reviewOnly || req.body.visualReview === true;
     const result = await engine.start({
       workflow: "custom-static-website",
       projectId,
       automationId: "production-v2",
       brief,
-      revision: false,
+      revision: reviewOnly,
+      reviewOnly,
+      ...(reviewOnly && { sourceHash: previous.manifestHash }),
       feedback: null,
       routing: {
         gateway: "ollama",

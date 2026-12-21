@@ -34,7 +34,9 @@ export function createCatalog(
           gateway: "ollama",
           contextLength: 16384,
           maxCompletionTokens: 4096,
-          inputModalities: ["text"],
+          inputModalities: m.capabilities?.includes("vision")
+            ? ["text", "image"]
+            : ["text"],
           outputModalities: ["text"],
           supportedParameters: m.capabilities?.includes("tools")
             ? ["tools", "max_tokens"]

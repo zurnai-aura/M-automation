@@ -37,7 +37,16 @@ export function createGateway(store, config, catalog) {
         maxOutputTokens > row.policy.limits.maxOutputTokens
       )
         throw new HttpError(400, "Output limit outside approved policy");
-      if (!["general", "coding", "reasoning"].includes(task.category))
+      const localReview =
+        task.category === "vision" &&
+        task.gateway === "ollama" &&
+        task.privacy === "local-only" &&
+        task.dataClass === "synthetic" &&
+        options.review;
+      if (
+        !localReview &&
+        !["general", "coding", "reasoning"].includes(task.category)
+      )
         throw new HttpError(
           409,
           "Media execution needs a separately implemented cost/transport adapter; catalog discovery is available",
@@ -46,7 +55,9 @@ export function createGateway(store, config, catalog) {
         ...task,
         maxOutputTokens,
         toolsRequired: tools.length > 0,
-        payloadBytes: Buffer.byteLength(JSON.stringify({ messages, tools })),
+        payloadBytes:
+          Buffer.byteLength(JSON.stringify({ messages, tools })) +
+          (localReview ? 6000 : 0),
       };
       return {
         policyId: row.id,
@@ -65,9 +76,29 @@ export function createGateway(store, config, catalog) {
       task,
       messages,
       tools = [],
-      { signal, excludeModels = [] } = {},
+      { signal, excludeModels = [], review } = {},
     ) {
-      const quoted = await this.quote(task, messages, tools),
+      if (
+        review &&
+        (task.category !== "vision" ||
+          tools.length ||
+          !Array.isArray(review.images) ||
+          ![1, 2].includes(review.images.length) ||
+          !review.images.every(
+            (image) =>
+              Buffer.isBuffer(image) &&
+              image.length <= 2000000 &&
+              image[0] === 255 &&
+              image[1] === 216,
+          ))
+      )
+        throw new HttpError(
+          400,
+          "Review requires bounded local JPEG screenshots",
+        );
+      const quoted = await this.quote(task, messages, tools, {
+          review: !!review,
+        }),
         candidate =
           quoted.candidates.find((c) => !excludeModels.includes(c.model.id)) ||
           quoted.candidates[0];
@@ -149,6 +180,7 @@ export function createGateway(store, config, catalog) {
         });
         const start = Date.now(),
           result = await catalog.complete(candidate, {
+            ...(review && { review }),
             messages,
             tools: tools.length ? tools : undefined,
             maxTokens: call.maxOutputTokens,

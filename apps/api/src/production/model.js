@@ -23,14 +23,27 @@ export class OllamaProductionProvider {
       cloud: false,
     };
   }
-  async complete({ messages, tools, maxTokens, signal }) {
+  async complete({ messages, tools, maxTokens, signal, review }) {
     const tool = tools?.length === 1 && tools[0].function;
     const files =
       tool?.name === "write_files" && tool.parameters?.properties?.files;
     const paths = files?.items?.properties?.path?.enum;
     const target = files?.maxItems === 1 && paths?.length === 1 && paths[0];
-    const request =
-      target && tool.outputSchema
+    const request = review
+      ? {
+          messages: messages.map((message, index) =>
+            index === messages.length - 1
+              ? {
+                  ...message,
+                  images: review.images.map((image) =>
+                    image.toString("base64"),
+                  ),
+                }
+              : message,
+          ),
+          format: review.schema,
+        }
+      : target && tool.outputSchema
         ? { messages, format: tool.outputSchema }
         : target
           ? {
