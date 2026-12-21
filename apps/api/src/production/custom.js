@@ -1,3 +1,10 @@
+import {
+  composeDesign,
+  designMessages,
+  designSchema,
+  rewriteSchema,
+} from "./design/composer.js";
+import { correctionCSS } from "./design/quality.js";
 import { randomBytes, createHash } from "node:crypto";
 import {
   mkdir,
@@ -74,10 +81,17 @@ export async function customManifest(directory) {
   const brief = JSON.parse(
     await readFile(path.join(directory, "brief.json"), "utf8"),
   );
-  const names =
+  let names =
     brief.designKit === "seasonal"
       ? [...exportFiles, "src/dish.jpg", "dist/dish.jpg"]
       : exportFiles;
+  if (brief.id === "design") {
+    const design = JSON.parse(
+      await readFile(path.join(directory, "src/design.json"), "utf8"),
+    );
+    names = [...names, "src/design.json"];
+    if (design.image !== "none") names.push("src/cover.jpg", "dist/cover.jpg");
+  }
   for (const name of names) {
     const f = path.join(directory, name);
     if ((await realpath(f)) !== f)
@@ -140,7 +154,10 @@ export function customWorkflow(store, config) {
         },
       },
     },
-    async execute(args, { directory, targetFile, rateChange, task }) {
+    async execute(
+      args,
+      { directory, targetFile, rateChange, task, previousDesign },
+    ) {
       fields(args, ["files"]);
       if (
         !Array.isArray(args.files) ||
@@ -171,6 +188,24 @@ export function customWorkflow(store, config) {
       const src = path.join(directory, "src");
       if ((await realpath(src)) !== src)
         throw new HttpError(403, "Symlink source directory rejected");
+      if (task?.brief.id === "design") {
+        const { design, files } = await composeDesign(
+          task.brief,
+          args.files[0].content,
+          previousDesign,
+        );
+        args.files = files;
+        await writeFile(
+          path.join(src, "design.json"),
+          JSON.stringify(design, null, 2),
+          { mode: 0o600 },
+        );
+        if (design.image !== "none")
+          await copyFile(
+            new URL("./design/" + design.image + ".jpg", import.meta.url),
+            path.join(src, "cover.jpg"),
+          );
+      }
       for (const file of args.files) {
         fields(file, ["path", "content"]);
         if (
@@ -222,7 +257,13 @@ export function customWorkflow(store, config) {
       await store.mutate((s) => {
         let p = s.production.projects.find((p) => p.id === task.projectId);
         if (!p) {
-          if (s.production.projects.length >= 25)
+          // Failed drafts remain auditable. Bound both retained drafts and active projects.
+          if (
+            s.production.projects.length >= 50 ||
+            s.production.projects.filter(
+              (row) => row.currentRevision || row.status !== "failed",
+            ).length >= 25
+          )
             throw new HttpError(409, "Project cap reached");
           p = {
             id: task.projectId,
@@ -303,6 +344,11 @@ export function customWorkflow(store, config) {
           "# Restaurant concept\n\nAI menu and local seasonal design kit with an AI-generated dish photo. Node 24: npm run build, then npm start. Local validation only, no reservations sent.\n",
         );
       }
+      if (task.brief.id === "design")
+        await writeFile(
+          path.join(directory, "README.md"),
+          "# Local design study\n\nOllama selects design components and copy. See src/design.json. Local illustration if available. Node 24: npm run build, then npm start. Contact runs locally only.\n",
+        );
       const previousBrief =
         task.revision && previous && task.brief.quoteBase
           ? JSON.parse(
@@ -333,12 +379,32 @@ export function customWorkflow(store, config) {
     scopeTools(definitions, context) {
       if (!context.targetFile) return definitions;
       const tools = structuredClone(definitions);
+      if (context.design)
+        tools[0].function.outputSchema = context.previousDesign
+          ? rewriteSchema
+          : designSchema;
       const files = tools[0].function.parameters.properties.files;
       files.maxItems = 1;
       files.items.properties.path.enum = [context.targetFile];
       return tools;
     },
     async messages(task, context, errors) {
+      if (task.brief.id === "design") {
+        context.targetFile = "index.html";
+        context.design = true;
+        if (context.failures?.some((f) => f.name === "service-copy")) {
+          context.previousDesign = JSON.parse(
+            await readFile(
+              path.join(context.directory, "src/design.json"),
+              "utf8",
+            ),
+          );
+          context.copyIssues = context.failures.filter(
+            (f) => f.name === "service-copy",
+          );
+        }
+        return designMessages(task.brief, errors, context.previousDesign);
+      }
       const sources = await readCustomSources(context.directory);
       if (task.brief.designKit === "seasonal") {
         context.targetFile = "index.html";
@@ -511,7 +577,7 @@ export function customWorkflow(store, config) {
         },
       ];
     },
-    async verify(task, context) {
+    async verify(task, context, repaired = false) {
       const sources = await readCustomSources(context.directory);
       if (task.brief.quoteBase && context.targetFile === "index.html") {
         context.repairControls = !hasQuoteControls(sources[0].content);
@@ -567,6 +633,22 @@ export function customWorkflow(store, config) {
       const qa = await inspectWebsite(url, context.directory, task.brief, {
         signal: context.signal,
       });
+      if (context.design && !repaired && !qa.passed) {
+        const css = correctionCSS(qa.failures);
+        if (css) {
+          const original = sources.find((f) => f.path === "style.css").content;
+          await writeFile(
+            path.join(context.directory, "src/style.css"),
+            original + "\n" + css + "\n",
+          );
+          const verified = await this.verify(task, context, true);
+          return {
+            ...verified,
+            adjustments: { before: qa.failures, css, retested: true },
+          };
+        }
+      }
+      if (context.copyIssues && qa.passed) qa.rewritten = context.copyIssues;
       context.failures = qa.failures;
       return { ...qa, syntax, build };
     },

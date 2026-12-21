@@ -1,3 +1,4 @@
+import { measureDesign, designChecks } from "./design/quality.js";
 import { chromium } from "playwright";
 import path from "node:path";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -58,6 +59,30 @@ export async function inspectWebsite(url, directory, brief, { signal } = {}) {
       checks.push({ name, passed, detail });
       if (!passed) failures.push({ name, detail });
     };
+    if (brief.id === "design") {
+      const descriptions = await page
+        .locator("#services article p")
+        .allTextContents();
+      check(
+        "service-copy",
+        descriptions.length === 3 &&
+          new Set(descriptions).size === 3 &&
+          descriptions.every(
+            (copy, i) =>
+              copy.trim().split(/\s+/).length >= 6 &&
+              copy.trim().toLowerCase() !== brief.services[i].toLowerCase(),
+          ),
+        "Each service needs a distinct sentence explaining what the customer receives.",
+      );
+      for (const width of [1440, 820, 390, 320]) {
+        await page.setViewportSize({ width, height: 900 });
+        const metrics = await page.evaluate(measureDesign);
+        designChecks(metrics, (name, passed, value) =>
+          check(name, passed, { width, value }),
+        );
+      }
+      await page.setViewportSize({ width: 1440, height: 1000 });
+    }
     const h1 = await page.locator("h1").allTextContents();
     check(
       "brief-headline",
@@ -160,7 +185,7 @@ export async function inspectWebsite(url, directory, brief, { signal } = {}) {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
-    if (brief.designKit === "seasonal")
+    if (brief.id === "design" || brief.designKit === "seasonal")
       await page.reload({ waitUntil: "load" });
     await page.screenshot({
       path: path.join(qa, "desktop.png"),
@@ -202,6 +227,11 @@ export async function inspectWebsite(url, directory, brief, { signal } = {}) {
         fullPage: true,
       });
     }
+    if (brief.id === "design")
+      await page.screenshot({
+        path: path.join(qa, "mobile.png"),
+        fullPage: true,
+      });
     const toggle = page.getByTestId("menu-toggle");
     await toggle.click({ timeout: 3000 });
     check(
@@ -239,7 +269,7 @@ export async function inspectWebsite(url, directory, brief, { signal } = {}) {
         .locator("img")
         .evaluateAll((images) => images.every((i) => i.hasAttribute("alt"))),
     );
-    if (brief.designKit !== "seasonal")
+    if (brief.id !== "design" && brief.designKit !== "seasonal")
       await page.screenshot({
         path: path.join(qa, "mobile.png"),
         fullPage: true,

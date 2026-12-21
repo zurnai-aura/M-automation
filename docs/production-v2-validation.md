@@ -77,3 +77,19 @@ Bij de eerste visuele beoordeling brak de titel onhandig af en pasten de voorges
 De lokale modelaanroepen kostten USD 0 aan API-gebruik. De meting omvat geen ontwerpwerk, beeldgeneratie, eerdere proeven, stroom of visuele review. Beide screenshots zijn handmatig beoordeeld. De aanvraag is een lokale demonstratie. Voor gebruik door een restaurant ontbreken nog bevestigde openingstijden, prijzen, echte beelden en een koppeling met de beschikbaarheid en het reserveringssysteem.
 
 Reproduceer met `node scripts/benchmark-production-v2.mjs --one=restaurant`. Als er een mislukte lokale proef van dezelfde soort zonder geverifieerde versie bestaat, gebruikt het script een nieuwe genummerde map binnen dat project. Eerdere pogingen blijven bewaard. De lokale projectlimiet blijft gelden.
+
+## Ontwerpen vanuit een vrije briefing, 21 december 2026
+
+Open in AI-infrastructuur het formulier **Website uit een briefing**. Geef een fictieve bedrijfsnaam, sector, titel, drie diensten en de gewenste uitstraling op. Eigen tekst per onderdeel is optioneel. Start met een goedgekeurd lokaal beleid en Ollama. De aanvraag naar `POST /api/ai/runtime/design` gebruikt uitsluitend lokale verwerking. Het ontwerp en de gegenereerde bronbestanden staan in de private projectmap. De eigenaar beoordeelt het resultaat.
+
+Dezelfde componenten en ontwerpregels leverden drie verschillende pagina's. Ollama kiest de compositie, het beeld, de typografie, het palet, de vorm van knoppen en foto's, de volgorde van secties en de presentatie van diensten. De engine combineert die keuzes tot HTML, CSS en JavaScript. Er zijn twee vooraf met ImageGen gemaakte beelden beschikbaar. Zonder passend beeld kan de engine een typografische pagina maken. Het formulier controleert gegevens lokaal.
+
+| Fictieve briefing | Gekozen ontwerp | Tijd laatste proef | Controles |
+| --- | --- | ---: | ---: |
+| Studio Lijn | Breed architectuurbeeld, neutraal palet, schreefloos | 28,5 s | 42/42 |
+| Atelier Linde | Boeket naast de tekst, donkergroen, schreefletters | 8,3 s | 42/42 |
+| Helder | Gecentreerde typografie, kobaltblauw, zonder foto | 9,4 s | 42/42 |
+
+Chromium controleert onder meer het contrast van de hoofdknop, regels in de titel, minimale hoogte van bedieningsknoppen, beeldweergave en horizontale overflow op 320, 390, 820 en 1440 pixels. De eerste lange titel van Helder paste onvoldoende op mobiel. De engine mat passende lettergroottes, schreef CSS met 36 px bij 390 px en 30 px bij 320 px en bouwde en testte opnieuw. Per modelstap is één gerichte CSS-correctieronde mogelijk. De bestaande model- en tijdslimieten begrenzen verdere pogingen. Voor mislukte concepten blijft ruimte in de administratie met maximaal 50 projectrecords en 25 actieve of reeds geverifieerde projecten bij nieuwe maatwerkprojecten.
+
+Eerdere proeven met volledig gegenereerde tekst leverden dubbele diensttitels op. De browsercontrole signaleerde dat, waarna het model de teksten herschreef met behoud van de vormgeving. Ook na die stap kwamen taalfouten voor. De drie eindproeven gebruikten daarom vooraf geredigeerde teksten. Elke eindproef gebruikte één lokale modelaanroep en USD 0 API-budget. Ontwikkeltijd, voorafgaande proeven, beelden, energie en redactie vallen buiten deze meting. De schermcontroles geven geen oordeel over feitelijke juistheid, merkfit of taalniveau. Menselijke eindcontrole blijft nodig.

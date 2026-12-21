@@ -1,3 +1,4 @@
+import { designBrief } from "../production/design/composer.js";
 import { requireOwner } from "../ai/runtime/owner-auth.js";
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
@@ -111,6 +112,27 @@ export function runtimeRouter(store, config) {
     });
     if (req.body.stopped) engine.stop();
     res.json({ stopped: req.body.stopped });
+  });
+  router.post("/ai/runtime/design", async (req, res) => {
+    fields(req.body, ["brief", "requestId"]);
+    const brief = designBrief(req.body.brief);
+    const projectId = randomUUID();
+    const result = await engine.start({
+      workflow: "custom-static-website",
+      projectId,
+      automationId: "production-v2",
+      brief,
+      revision: false,
+      feedback: null,
+      routing: {
+        gateway: "ollama",
+        privacy: "local-only",
+        dataClass: "synthetic",
+        category: "coding",
+      },
+      requestId: text(req.body.requestId, "Unique request ID", 100),
+    });
+    res.status(202).json({ ...result, projectId });
   });
   router.post("/ai/runtime/production", async (req, res) => {
     fields(req.body, [

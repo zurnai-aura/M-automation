@@ -4,6 +4,7 @@ const files = {
   "/": "index.html",
   "/index.html": "index.html",
   "/style.css": "style.css",
+  "/cover.jpg": "cover.jpg",
   "/dish.jpg": "dish.jpg",
   "/app.js": "app.js",
 };

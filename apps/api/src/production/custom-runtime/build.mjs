@@ -50,6 +50,8 @@ if (
   );
 if (html.includes('src="dish.jpg"'))
   await copyFile("src/dish.jpg", "dist/dish.jpg");
+if (html.includes('src="cover.jpg"'))
+  await copyFile("src/cover.jpg", "dist/cover.jpg");
 await writeFile("dist/index.html", html);
 // Shared sizing defaults keep padded fields within their parent without clipping content.
 const sizing = `*, *::before, *::after { box-sizing: border-box; }

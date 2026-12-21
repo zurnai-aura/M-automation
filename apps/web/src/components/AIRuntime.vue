@@ -2,6 +2,29 @@
 import { ref, onMounted, onUnmounted } from "vue";
 import { request } from "../api.js";
 const ownerKey = ref("");
+const design = ref({
+  name: "",
+  industry: "",
+  headline: "",
+  style: "",
+  services: ["", "", ""],
+  copy: {
+    intro: "",
+    story: "",
+    firstService: "",
+    secondService: "",
+    thirdService: "",
+  },
+});
+async function generateDesign() {
+  const result = await act("/design", {
+    brief: design.value,
+    requestId: newId(),
+  });
+  if (result)
+    notice.value =
+      "Ontwerp gestart. De privépreview verschijnt na de browsercontrole.";
+}
 const data = ref(null),
   catalog = ref(null),
   error = ref(""),
@@ -202,6 +225,84 @@ onUnmounted(() => clearInterval(timer));
       </div>
     </details>
     <article>
+      <h3>Website uit een briefing</h3>
+      <p>
+        Gebruik fictieve bedrijfsgegevens. Ollama kiest lokaal de opmaak,
+        kleuren, tekst en een passend beeld uit de bibliotheek. De engine
+        controleert vier schermbreedtes.
+      </p>
+      <form @submit.prevent="generateDesign">
+        <div class="inputs">
+          <label
+            >Bedrijfsnaam<input
+              v-model.trim="design.name"
+              required
+              maxlength="40"
+          /></label>
+          <label
+            >Sector en plaats<input
+              v-model.trim="design.industry"
+              required
+              maxlength="65"
+          /></label>
+          <label
+            >Hoofdtitel<input
+              v-model.trim="design.headline"
+              required
+              maxlength="72"
+          /></label>
+          <label v-for="(_, index) in design.services" :key="index"
+            >Dienst {{ index + 1
+            }}<input
+              v-model.trim="design.services[index]"
+              required
+              maxlength="45"
+          /></label>
+        </div>
+        <label
+          >Doelgroep en uitstraling<textarea
+            v-model.trim="design.style"
+            required
+            maxlength="350"
+            rows="3"
+            placeholder="Voor wie is de website bedoeld? Welke sfeer past bij het bedrijf?"
+          ></textarea>
+        </label>
+        <details>
+          <summary>Eigen teksten gebruiken (optioneel)</summary>
+          <label
+            >Introductie<input v-model.trim="design.copy.intro" maxlength="200"
+          /></label>
+          <label
+            >Over het bedrijf<textarea
+              v-model.trim="design.copy.story"
+              maxlength="400"
+            ></textarea>
+          </label>
+          <label
+            v-for="(key, i) in [
+              'firstService',
+              'secondService',
+              'thirdService',
+            ]"
+            :key="key"
+            >Uitleg bij {{ design.services[i] || "dienst " + (i + 1)
+            }}<input v-model.trim="design.copy[key]" maxlength="200"
+          /></label>
+        </details>
+        <button
+          :disabled="
+            busy ||
+            data.emergencyStop ||
+            !data.activePolicyId ||
+            data.tasks.some((t) => ['queued', 'running'].includes(t.status))
+          "
+        >
+          Ontwerp en controleer website
+        </button>
+      </form>
+    </article>
+    <article>
       <h3>Maatwerkbenchmarks</h3>
       <p>
         AI schrijft eigen HTML, CSS en JavaScript. De engine controleert syntax,
@@ -259,7 +360,15 @@ onUnmounted(() => clearInterval(timer));
         >Open privépreview ↗</a
       >
       <p class="code">{{ p.sourceDirectory }}</p>
+      <p v-if="p.qa?.rewritten">
+        Dienstteksten herschreven en opnieuw gecontroleerd.
+      </p>
+      <p v-if="p.qa?.adjustments">
+        Automatisch aangepast en opnieuw getest na
+        {{ p.qa.adjustments.before.length }} meetproblemen.
+      </p>
       <button
+        v-if="p.brief.id !== 'design'"
         :disabled="
           busy ||
           data.emergencyStop ||
