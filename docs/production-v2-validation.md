@@ -105,3 +105,16 @@ Qwen3-VL 4B zag op volledige pagina's drie keer geen verschil ondanks gewijzigde
 | Helder | 27,5 s | Typografische wijziging onbeslist, origineel hersteld en opnieuw getest | 42/42 |
 
 Per laatste uitvoering twee lokale modelaanroepen, USD 0 API-kosten en geen handmatige aanpassing tijdens de uitvoering. Dit sluit ontwikkeling, eerdere pogingen, energie en eindcontrole uit. De beoordelaar verwart soms grootte met contrast en ziet subtiele typografieverschillen over het hoofd. Beide gekozen varianten betroffen dezelfde soort wijziging. Deze proef toont geen aantoonbare conversiewinst of algemene ontwerpkwaliteit aan.
+
+## Conceptvergelijking met vaste merkeisen
+
+In een eerste proef verschoof Studio Lijn van neutraal naar groen en kwam bij Atelier Linde het boeket onder de tekst. Daarom kan de eigenaar voortaan kleur en fotopositie vastzetten. Ook zonder vaste kleur behoudt het alternatief het palet van de basisversie. Bij de bestaande tekstwebsite Helder herstelde de engine een te lange kop in het alternatieve ontwerp met gemeten lettergroottes. De visuele beoordelaar herkende de dienstenindeling verkeerd en het origineel bleef behouden.
+
+De eindproef gebruikte twee nieuwe synthetische projecten, vooraf geredigeerde teksten en lokale beelden. De tijden omvatten de eerste generatie en de conceptvergelijking.
+
+| Project | Merkeisen | Alternatief | Tijd | Eindcontrole |
+| --- | --- | --- | ---: | --- |
+| Studio Lijn | Neutraal, brede foto | Gecentreerde kop en dienstenkolommen | 40,9 s | 42/42 |
+| Atelier Linde | Donkergroen, foto naast tekst | Foto rechts, schreefloos en dienstenkolommen | 36,3 s | 42/42 |
+
+Per project drie lokale modelaanroepen, USD 0 API-gebruik, exclusief voorbereiding, energie en eigenaarscontrole. Beide alternatieven haalden de technische controles. In beide gevallen wees Qwen3-VL 4B de verkeerde desktopversie met dienstenkolommen aan. De engine negeerde het oordeel, herstelde het origineel en testte opnieuw. De vier private vergelijkingsbeelden waren bereikbaar. De proef onderbouwt automatische variatie en technisch herstel. Autonome esthetische selectie is onvoldoende betrouwbaar. Test vervolgens herkenning op afzonderlijke uitsneden van de dienstensecties, met gewisselde volgorde en een onafhankelijke menselijke beoordeling.

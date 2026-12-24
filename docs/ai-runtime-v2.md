@@ -91,3 +91,14 @@ Via `POST /api/ai/runtime/design` geef je naast een unieke `requestId` een nieuw
 4. Alleen bij expliciete voorkeur voor de variant blijft de wijziging staan. Anders herstelt de engine de CSS en test opnieuw. De gekozen versie wacht op eigenaarscontrole.
 
 Bekijk `qa.visualReview` in de projectgegevens. De beelden blijven lokaal in de QA-map van de revisie. De modeltekst is een hypothese. Controleer uitspraken over leesbaarheid, contrast en merkuitstraling zelf.
+
+### Twee concepten vergelijken
+
+Kies in AI-infrastructuur bij de lokale beeldcontrole **Twee ontwerpconcepten vergelijken**. Voor een bestaand geverifieerd ontwerp gebruik je **Vergelijk met een nieuw concept**. Via dezelfde ontwerproute geeft `compareConcepts: true` voorrang aan conceptvergelijking boven een detailcorrectie. Voor een nieuwe briefing zijn de volgende velden binnen `brief` optioneel.
+
+- `palette` fixeert het palet op `ink`, `moss`, `clay`, `blush` of `cobalt`. Zonder keuze bepaalt de eerste versie het palet voor beide ontwerpen.
+- `position` beperkt een aanwezige foto tot naast de tekst (`beside`) of over de breedte onder de tekst (`wide`) op desktop. Bij een ontwerp zonder foto wisselt de engine tussen een gecentreerde en een tweedelige kop.
+
+De eerste lokale beeldoproep kiest een andere compositie en dienstenindeling, met keuzevrijheid voor typografie, vorm, sectievolgorde en knoppen. De engine bouwt HTML en CSS opnieuw met bestaande teksten en hetzelfde beeld. Eerdere detailcorrecties in de CSS kunnen daarbij vervallen. Chromium mag één ronde gemeten correcties uitvoeren. Het tweede modeloordeel telt alleen als de beoordelaar op de gerandomiseerde beelden de desktopversie met dienstenkolommen herkent. Dat is één controle met kans op een toevallig goed antwoord. Het bewijst geen merkfit. Een technisch afgekeurde variant, gelijkspel of foute herkenning leidt tot herstel en hertest van het origineel.
+
+Bij een geslaagde technische vergelijking kun je de twee screenshots vanuit het project openen. De lokale previewserver accepteert daarvoor alleen de actuele private previewlink en de bestanden `before.jpg` en `candidate.jpg`. Een volgende revisie vervangt de previewlink. Controleer zelf de briefing, tekst en beeldkeuze vóór goedkeuring.

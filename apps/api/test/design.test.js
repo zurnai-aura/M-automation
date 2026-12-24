@@ -169,3 +169,99 @@ test("visual review restores and retests the original on ties or broken candidat
     );
   }
 });
+
+test("concept review fixes brand and content, requires layout recognition and restores all sources on rejection", async (t) => {
+  const { reviewDesign } = await import("../src/production/design/reviewer.js");
+  const { mkdtemp, mkdir, readFile, writeFile, rm } =
+    await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const root = await mkdtemp(tmpdir() + "/concept-");
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(root + "/src");
+  await mkdir(root + "/qa");
+  const brief = designBrief(input);
+  const old = JSON.stringify({ ...direction, ...copy });
+  const read = (name) => readFile(root + "/src/" + name, "utf8");
+  const sheet = root + "/qa/review.jpg";
+  for (const [swap, columns, selected] of [
+    [false, "A", false],
+    [true, "unknown", false],
+    [true, "A", true],
+    [false, "B", true],
+  ]) {
+    await writeFile(sheet, "before");
+    for (const [name, value] of Object.entries({
+      "design.json": old,
+      "index.html": "old html",
+      "style.css": "old css",
+    }))
+      await writeFile(root + "/src/" + name, value);
+    const qa = await reviewDesign(
+      root,
+      { passed: true },
+      async (_, review) => {
+        const proposed = review.images.length === 1;
+        if (proposed) {
+          assert.deepEqual(review.schema.properties.palette.enum, ["ink"]);
+          assert.deepEqual(review.schema.properties.composition.enum, [
+            "split",
+          ]);
+        }
+        return {
+          content: JSON.stringify({
+            observation: "test",
+            ...(proposed
+              ? {
+                  ...direction,
+                  composition: "split",
+                  services: "columns",
+                  change: "concept",
+                  intro: "injected",
+                }
+              : { winner: swap ? "A" : "B", columns }),
+          }),
+        };
+      },
+      async () => {
+        const changed = (await read("design.json")) !== old;
+        await writeFile(sheet, changed ? "after" : "before");
+        if (changed) {
+          assert.equal(JSON.parse(await read("design.json")).intro, copy.intro);
+          assert.match(await read("index.html"), /hero split/);
+        }
+        return { passed: true, checks: [] };
+      },
+      swap,
+      brief,
+    );
+    assert.equal(qa.visualReview.selected, selected ? "candidate" : "original");
+    assert.equal((await read("design.json")) === old, !selected);
+    assert.equal((await read("index.html")) === "old html", !selected);
+    assert.equal((await read("style.css")) === "old css", !selected);
+  }
+});
+
+test("owner palette and photo position constrain both concepts without adding an unrelated photo", async () => {
+  const { conceptOptions } =
+    await import("../src/production/design/composer.js");
+  assert.throws(() => designBrief({ ...input, palette: "url(secret)" }));
+  assert.throws(() => designBrief({ ...input, position: "constructor" }));
+  const brief = designBrief({ ...input, palette: "moss", position: "beside" });
+  const result = await composeDesign(
+    brief,
+    JSON.stringify({ ...direction, ...copy, image: "floral" }),
+  );
+  assert.equal(result.design.palette, "moss");
+  assert.match(result.files[0].content, /hero left-image/);
+  assert.deepEqual(conceptOptions(result.design, brief).composition, [
+    "right-image",
+  ]);
+  const noPhoto = await composeDesign(
+    brief,
+    JSON.stringify({ ...direction, ...copy }),
+  );
+  assert.doesNotMatch(noPhoto.files[0].content, /cover.jpg/);
+  assert.deepEqual(conceptOptions(noPhoto.design, brief).composition, [
+    "split",
+  ]);
+});

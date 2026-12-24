@@ -24,6 +24,29 @@ const options = {
   first: ["services", "story"],
   action: ["outline", "solid"],
 };
+// Old designs without photos always rendered centered, regardless of the stored option.
+const positions = {
+  beside: ["left-image", "right-image"],
+  wide: ["panorama", "centered"],
+};
+
+export function conceptOptions(current, brief = {}) {
+  const { image, ...choices } = options;
+  const layouts =
+    current.image === "none"
+      ? ["centered", "split"]
+      : (positions[brief.position] ?? options.composition);
+  const active = layouts.includes(current.composition)
+    ? current.composition
+    : "centered";
+  return {
+    ...choices,
+    palette: [current.palette],
+    composition: layouts.filter((x) => x !== active),
+    services: options.services.filter((x) => x !== current.services),
+  };
+}
+
 const copyFields = [
   "intro",
   "story",
@@ -55,7 +78,16 @@ export const rewriteSchema = {
 };
 
 export function designBrief(input) {
-  fields(input, ["name", "industry", "headline", "style", "services", "copy"]);
+  fields(input, [
+    "name",
+    "industry",
+    "headline",
+    "style",
+    "services",
+    "copy",
+    "palette",
+    "position",
+  ]);
   if (!Array.isArray(input.services) || input.services.length !== 3)
     throw new HttpError(400, "Geef drie diensten op.");
   const brief = {
@@ -71,6 +103,15 @@ export function designBrief(input) {
     style: 350,
   }))
     brief[key] = text(input[key], key, max);
+  for (const [key, allowed] of [
+    ["palette", options.palette],
+    ["position", Object.keys(positions)],
+  ]) {
+    if (input[key] === undefined || input[key] === "") continue;
+    if (!allowed.includes(input[key]))
+      throw new HttpError(400, "Invalid brand constraint");
+    brief[key] = input[key];
+  }
   brief.services = input.services.map((value) => text(value, "dienst", 45));
   if (input.copy) {
     fields(input.copy, copyFields);
@@ -139,7 +180,14 @@ export async function composeDesign(brief, raw, previous) {
   fields(design, Object.keys(properties));
   Object.assign(design, brief.copy);
   for (const [key, allowed] of Object.entries(options))
-    if (!allowed.includes(design[key]))
+    if (
+      !allowed.includes(design[key]) &&
+      !(
+        key === "composition" &&
+        design.image === "none" &&
+        design.composition === "split"
+      )
+    )
       throw new HttpError(422, "Invalid design choice");
   for (const key of copyFields)
     design[key] = text(
@@ -152,9 +200,20 @@ export async function composeDesign(brief, raw, previous) {
     !/contact|bespreek|kennismak|vertel|vraag|gesprek/i.test(design.cta)
   )
     design.cta = "Neem contact op";
+  if (brief.palette) design.palette = brief.palette;
+  if (
+    brief.position &&
+    design.image !== "none" &&
+    !positions[brief.position].includes(design.composition)
+  )
+    design.composition = positions[brief.position][0];
   const [paper, ink, accent] = palettes[design.palette];
   const photo = design.image !== "none";
-  const layout = photo ? design.composition : "centered";
+  const layout = photo
+    ? design.composition
+    : design.composition === "split"
+      ? "split"
+      : "centered";
   const action = `<a class="action" href="#contact">${escape(design.cta)} <span aria-hidden="true">↗</span></a>`;
   const name = escape(brief.name);
   const descriptions = [

@@ -286,10 +286,11 @@ test("preview denies wrong tokens, traversal, writes, remote hosts and symlinks"
   await writeModelFile(dir, { path: "src/site.json", content: site });
   await trustedRunner(dir, "build");
   const token = "private-test-token";
+  const project = { id, currentRevision: 1, previewToken: token };
   const store = {
     read: () => ({
       production: {
-        projects: [{ id, currentRevision: 1, previewToken: token }],
+        projects: [project],
       },
     }),
   };
@@ -299,6 +300,14 @@ test("preview denies wrong tokens, traversal, writes, remote hosts and symlinks"
   const base = `http://127.0.0.1:${server.address().port}/${id}/`;
   assert.equal((await fetch(base + token + "/index.html")).status, 200);
   assert.equal((await fetch(base + "wrong/index.html")).status, 404);
+  await mkdir(path.join(dir, "qa"), { recursive: true });
+  await writeFile(path.join(dir, "qa/before.jpg"), "test");
+  assert.equal((await fetch(base + token + "/before.jpg")).status, 404);
+  project.brief = { id: "design" };
+  project.qa = { visualReview: { after: "digest" } };
+  assert.equal((await fetch(base + token + "/before.jpg")).status, 200);
+  assert.equal((await fetch(base + "wrong/before.jpg")).status, 404);
+  assert.equal((await fetch(base + token + "/report.json")).status, 404);
   assert.equal((await fetch(base + token + "/brief.json")).status, 404);
   assert.equal(
     (await fetch(base + token + "/index.html", { method: "POST" })).status,

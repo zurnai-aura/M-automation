@@ -381,6 +381,7 @@ export function customWorkflow(store, config) {
         directory,
         revision,
         projectId: task.projectId,
+        design: task.brief.id === "design",
         revisionFiles:
           !task.reviewOnly &&
           task.brief.designKit !== "seasonal" &&
@@ -668,8 +669,13 @@ export function customWorkflow(store, config) {
       return { ...qa, syntax, build };
     },
     async review(task, context, qa, ask) {
-      return reviewDesign(context.directory, qa, ask, () =>
-        this.verify(task, context, true),
+      return reviewDesign(
+        context.directory,
+        qa,
+        ask,
+        () => this.verify(task, context, !task.brief.compareConcepts),
+        undefined,
+        task.brief.compareConcepts ? task.brief : null,
       );
     },
     async finalize(task, context, qa) {

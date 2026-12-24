@@ -114,7 +114,13 @@ export function runtimeRouter(store, config) {
     res.json({ stopped: req.body.stopped });
   });
   router.post("/ai/runtime/design", async (req, res) => {
-    fields(req.body, ["brief", "requestId", "visualReview", "reviewProjectId"]);
+    fields(req.body, [
+      "brief",
+      "requestId",
+      "visualReview",
+      "reviewProjectId",
+      "compareConcepts",
+    ]);
     const reviewOnly = req.body.reviewProjectId !== undefined;
     const projectId = reviewOnly ? req.body.reviewProjectId : randomUUID();
     const previous =
@@ -133,7 +139,9 @@ export function runtimeRouter(store, config) {
     const brief = reviewOnly
       ? { ...previous.brief }
       : designBrief(req.body.brief);
-    brief.visualReview = reviewOnly || req.body.visualReview === true;
+    brief.compareConcepts = req.body.compareConcepts === true;
+    brief.visualReview =
+      reviewOnly || brief.compareConcepts || req.body.visualReview === true;
     const result = await engine.start({
       workflow: "custom-static-website",
       projectId,

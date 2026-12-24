@@ -10,6 +10,8 @@ const types = {
   "privacy.html": "text/html; charset=utf-8",
   "style.css": "text/css",
   "app.js": "text/javascript",
+  "before.jpg": "image/jpeg",
+  "candidate.jpg": "image/jpeg",
   "cover.jpg": "image/jpeg",
   "dish.jpg": "image/jpeg",
   "garden.svg": "image/svg+xml",
@@ -45,10 +47,16 @@ export function createPreviewServer(store) {
         !timingSafeEqual(token, expected)
       )
         throw Error("Not found");
+      const comparison = ["before.jpg", "candidate.jpg"].includes(parts[3]);
+      if (
+        comparison &&
+        (draft || p.brief?.id !== "design" || !p.qa?.visualReview?.after)
+      )
+        throw Error("Comparison unavailable");
       const directory = path.join(
           projectPath(p.id),
           `revision-${draft ? p.draftRevision : p.currentRevision}`,
-          "dist",
+          comparison ? "qa" : "dist",
         ),
         target = path.join(directory, parts[3]);
       if ((await realpath(target)) !== target)

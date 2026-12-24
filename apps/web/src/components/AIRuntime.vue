@@ -2,12 +2,14 @@
 import { ref, onMounted, onUnmounted } from "vue";
 import { request } from "../api.js";
 const ownerKey = ref("");
-const visualReview = ref(true);
+const visualReview = ref("detail");
 const design = ref({
   name: "",
   industry: "",
   headline: "",
   style: "",
+  palette: "",
+  position: "",
   services: ["", "", ""],
   copy: {
     intro: "",
@@ -20,7 +22,8 @@ const design = ref({
 async function generateDesign() {
   const result = await act("/design", {
     brief: design.value,
-    visualReview: visualReview.value,
+    visualReview: visualReview.value !== "off",
+    compareConcepts: visualReview.value === "concept",
     requestId: newId(),
   });
   if (result)
@@ -253,6 +256,23 @@ onUnmounted(() => clearInterval(timer));
               required
               maxlength="72"
           /></label>
+          <label
+            >Kleurenpalet<select v-model="design.palette">
+              <option value="">Laat de AI kiezen</option>
+              <option value="ink">Neutraal</option>
+              <option value="moss">Donkergroen</option>
+              <option value="cobalt">Kobaltblauw</option>
+              <option value="clay">Terracotta</option>
+              <option value="blush">Roze</option>
+            </select></label
+          >
+          <label
+            >Foto op desktop (indien aanwezig)<select v-model="design.position">
+              <option value="">Laat de AI kiezen</option>
+              <option value="beside">Naast de tekst</option>
+              <option value="wide">Breed onder de tekst</option>
+            </select></label
+          >
           <label v-for="(_, index) in design.services" :key="index"
             >Dienst {{ index + 1
             }}<input
@@ -293,8 +313,15 @@ onUnmounted(() => clearInterval(timer));
           /></label>
         </details>
         <label
-          ><input type="checkbox" v-model="visualReview" /> Lokale
-          AI-beeldcontrole met maximaal twee extra modelaanroepen</label
+          >Lokale beeldcontrole
+          <select v-model="visualReview">
+            <option value="off">Alleen browsercontroles</option>
+            <option value="detail">Eén detail verbeteren</option>
+            <option value="concept">Twee ontwerpconcepten vergelijken</option>
+          </select>
+        </label>
+        <small v-if="visualReview !== 'off'"
+          >Maximaal twee extra lokale modelaanroepen.</small
         >
         <button
           :disabled="
@@ -397,9 +424,49 @@ onUnmounted(() => clearInterval(timer));
       >
         Beoordeel en verbeter ontwerp
       </button>
+      <button
+        v-if="p.brief.id === 'design' && p.currentRevision"
+        :disabled="
+          busy ||
+          data.emergencyStop ||
+          !data.activePolicyId ||
+          data.tasks.some((t) => ['queued', 'running'].includes(t.status))
+        "
+        @click="
+          act('/design', {
+            requestId: newId(),
+            reviewProjectId: p.id,
+            compareConcepts: true,
+          })
+        "
+      >
+        Vergelijk met een nieuw concept
+      </button>
       <div v-if="p.qa?.visualReview">
         <h4>Visuele beoordeling · {{ p.qa.visualReview.critique.model }}</h4>
         <p>{{ p.qa.visualReview.critique.observation }}</p>
+        <p v-if="p.previewUrl && p.qa.visualReview.after">
+          <a
+            :href="p.previewUrl.replace(/index[.]html$/, 'before.jpg')"
+            target="_blank"
+            rel="noreferrer"
+            >Origineel ↗</a
+          >
+          ·
+          <a
+            :href="p.previewUrl.replace(/index[.]html$/, 'candidate.jpg')"
+            target="_blank"
+            rel="noreferrer"
+            >Alternatief ↗</a
+          >
+        </p>
+        <p v-if="p.qa.visualReview.comparison?.layoutVerified === false">
+          De AI herkende de indeling van de diensten niet betrouwbaar. De
+          voorkeur is genegeerd.
+        </p>
+        <p v-if="p.qa.visualReview.candidatePassed === false">
+          Alternatief afgekeurd bij de technische controles.
+        </p>
         <p v-if="p.qa.visualReview.comparison">
           {{ p.qa.visualReview.comparison.observation }}
         </p>

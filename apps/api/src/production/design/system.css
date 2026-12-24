@@ -169,6 +169,15 @@ section {
   grid-template-columns: 1.1fr 1fr;
   grid-template-areas: "photo title" "photo lead";
 }
+.split {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-areas: "title lead";
+  padding-block: 9vw;
+}
+.split .lead,
+.split .title {
+  align-self: center;
+}
 .panorama {
   grid-template-columns: 1.8fr 1fr;
   grid-template-areas: "title lead" "photo photo";
