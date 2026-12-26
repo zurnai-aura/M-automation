@@ -92,6 +92,7 @@ export function createAgentEngine(store, config, gateway) {
                 { signal: controller.signal, review },
               );
             },
+            maxSteps - steps,
           );
           await event(id, "visual-review", qa.visualReview);
         }

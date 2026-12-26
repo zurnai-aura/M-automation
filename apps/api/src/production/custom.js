@@ -593,7 +593,7 @@ export function customWorkflow(store, config) {
         },
       ];
     },
-    async verify(task, context, repaired = false) {
+    async verify(task, context, repaired = false, originalConcept) {
       const sources = await readCustomSources(context.directory);
       if (task.brief.quoteBase && context.targetFile === "index.html") {
         context.repairControls = !hasQuoteControls(sources[0].content);
@@ -647,6 +647,7 @@ export function customWorkflow(store, config) {
       });
       const url = `http://127.0.0.1:4310/${task.projectId}/${token}/index.html`;
       const qa = await inspectWebsite(url, context.directory, task.brief, {
+        originalConcept,
         signal: context.signal,
       });
       if (context.design && !repaired && !qa.passed) {
@@ -657,7 +658,12 @@ export function customWorkflow(store, config) {
             path.join(context.directory, "src/style.css"),
             original + "\n" + css + "\n",
           );
-          const verified = await this.verify(task, context, true);
+          const verified = await this.verify(
+            task,
+            context,
+            true,
+            originalConcept,
+          );
           return {
             ...verified,
             adjustments: { before: qa.failures, css, retested: true },
@@ -668,14 +674,21 @@ export function customWorkflow(store, config) {
       context.failures = qa.failures;
       return { ...qa, syntax, build };
     },
-    async review(task, context, qa, ask) {
+    async review(task, context, qa, ask, remainingSteps) {
       return reviewDesign(
         context.directory,
         qa,
         ask,
-        () => this.verify(task, context, !task.brief.compareConcepts),
+        (originalConcept) =>
+          this.verify(
+            task,
+            context,
+            !task.brief.compareConcepts,
+            originalConcept,
+          ),
         undefined,
         task.brief.compareConcepts ? task.brief : null,
+        remainingSteps,
       );
     },
     async finalize(task, context, qa) {

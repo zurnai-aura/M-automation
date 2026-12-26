@@ -7,7 +7,29 @@ import { fileURLToPath } from "node:url";
 const binaryRoot = fileURLToPath(
   new URL("../../../../.local/browsers/", import.meta.url),
 );
-export async function inspectWebsite(url, directory, brief, { signal } = {}) {
+// Use rendered geometry, independent of the requested CSS and model output.
+export function serviceLayout(boxes) {
+  if (boxes.length !== 3 || boxes.some((b) => !(b.width > 0 && b.height > 0)))
+    return "unknown";
+  const aligned = (axis, size, other) =>
+    boxes
+      .slice(1)
+      .every(
+        (b, i) =>
+          Math.abs(b[other] - boxes[0][other]) <= 2 &&
+          b[axis] >= boxes[i][axis] + boxes[i][size] - 1,
+      );
+  if (aligned("x", "width", "y")) return "columns";
+  if (aligned("y", "height", "x")) return "rows";
+  return "unknown";
+}
+
+export async function inspectWebsite(
+  url,
+  directory,
+  brief,
+  { signal, originalConcept } = {},
+) {
   const qa = path.join(directory, "qa");
   await mkdir(qa, { recursive: true, mode: 0o700 });
   const executable = chromium
@@ -199,6 +221,31 @@ export async function inspectWebsite(url, directory, brief, { signal } = {}) {
         ];
       });
     const centers = brief.visualReview ? [await actionCenter()] : [];
+    let services;
+    if (brief.compareConcepts) {
+      const boxes = await page
+        .locator("#services article")
+        .evaluateAll((nodes) =>
+          nodes.map((el) => {
+            const { x, y, width, height } = el.getBoundingClientRect();
+            return { x: x + scrollX, y: y + scrollY, width, height };
+          }),
+        );
+      const layout = serviceLayout(boxes);
+      check("desktop-service-layout", layout !== "unknown", layout);
+      if (layout !== "unknown") {
+        const top = Math.max(
+          0,
+          Math.floor(Math.min(...boxes.map((b) => b.y))) - 12,
+        );
+        services = {
+          layout,
+          top,
+          height:
+            Math.ceil(Math.max(...boxes.map((b) => b.y + b.height))) - top + 12,
+        };
+      }
+    }
     await page.screenshot({
       path: path.join(qa, "desktop.png"),
       fullPage: true,
@@ -299,12 +346,13 @@ export async function inspectWebsite(url, directory, brief, { signal } = {}) {
         : null;
     });
     if (brief.visualReview && failures.length === 0)
-      await makeReviewSheet(browser, qa, centers);
+      await makeReviewSheet(browser, qa, centers, services, originalConcept);
     const result = {
       passed: failures.length === 0,
       checks,
       failures,
       timing,
+      ...(services && { serviceLayout: services.layout }),
       ...(brief.visualReview && {
         buttonSizes: centers.map(([, , width, height]) => ({ width, height })),
       }),

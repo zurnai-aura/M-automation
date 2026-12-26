@@ -118,3 +118,16 @@ De eindproef gebruikte twee nieuwe synthetische projecten, vooraf geredigeerde t
 | Atelier Linde | Donkergroen, foto naast tekst | Foto rechts, schreefloos en dienstenkolommen | 36,3 s | 42/42 |
 
 Per project drie lokale modelaanroepen, USD 0 API-gebruik, exclusief voorbereiding, energie en eigenaarscontrole. Beide alternatieven haalden de technische controles. In beide gevallen wees Qwen3-VL 4B de verkeerde desktopversie met dienstenkolommen aan. De engine negeerde het oordeel, herstelde het origineel en testte opnieuw. De vier private vergelijkingsbeelden waren bereikbaar. De proef onderbouwt automatische variatie en technisch herstel. Autonome esthetische selectie is onvoldoende betrouwbaar. Test vervolgens herkenning op afzonderlijke uitsneden van de dienstensecties, met gewisselde volgorde en een onafhankelijke menselijke beoordeling.
+
+## Controle van de beeldvolgorde
+
+Chromium meet de posities en afmetingen van de drie diensten op 1440 px. Een extra controle wijst overlappende of onduidelijke indelingen af. Bij de eerste proef met twee losse afbeeldingen koos Qwen3-VL 4B bij Studio Lijn telkens A, ook na omwisselen. Bij Atelier Linde was de modeluitvoer onvolledig en bleef de vorige versie beschikbaar.
+
+De tweede proef gebruikte één beeld met links A en rechts B. Elke helft bevat een uitsnede van de diensten boven de desktop- en mobiele weergave. De engine verwisselt beide helften voor de laatste modeloproep. De twee bestaande synthetische projecten gebruikten ieder drie lokale oproepen met USD 0 API-kosten. Tijden gelden voor de laatste revisie, exclusief eerdere proeven, engineering, hardware, energie en menselijke controle.
+
+| Project | Voorkeur in volgorde van de beoordelingen | Indeling juist | Technische controles | Tijd |
+| --- | --- | --- | --- | --- |
+| Studio Lijn | B, daarna A | 2/2 | 43/43 | 28,9 s |
+| Atelier Linde | A, daarna B | 2/2 | 43/43 | 28,0 s |
+
+Beide alternatieven zijn geselecteerd voor eigenaarscontrole. Beide hadden dienstenkolommen. De proef sluit een systematische voorkeur voor kolommen niet uit. De controlevraag over kolommen kan die voorkeur zelf beïnvloeden. Test daarom vervolgens met onafhankelijke menselijke voorkeuren en andere visuele verschillen. Controleer bij Atelier Linde vooral of de schreefloze titel nog past bij de gevraagde klassieke uitstraling.

@@ -321,7 +321,8 @@ onUnmounted(() => clearInterval(timer));
           </select>
         </label>
         <small v-if="visualReview !== 'off'"
-          >Maximaal twee extra lokale modelaanroepen.</small
+          >Maximaal {{ visualReview === "concept" ? "drie" : "twee" }} extra
+          lokale modelaanroepen.</small
         >
         <button
           :disabled="
@@ -440,7 +441,7 @@ onUnmounted(() => clearInterval(timer));
           })
         "
       >
-        Vergelijk met een nieuw concept
+        Vergelijk met een nieuw concept (max. 3 lokale aanroepen)
       </button>
       <div v-if="p.qa?.visualReview">
         <h4>Visuele beoordeling · {{ p.qa.visualReview.critique.model }}</h4>
@@ -460,9 +461,25 @@ onUnmounted(() => clearInterval(timer));
             >Alternatief ↗</a
           >
         </p>
-        <p v-if="p.qa.visualReview.comparison?.layoutVerified === false">
+        <p v-if="p.qa.visualReview.comparison?.skipped === 'step-limit'">
+          Geen modelstap meer beschikbaar voor de tweede vergelijking.
+        </p>
+        <p
+          v-else-if="
+            p.qa.visualReview.comparison?.skipped === 'ambiguous-layout'
+          "
+        >
+          De gemeten indelingen verschillen onvoldoende.
+        </p>
+        <p v-else-if="p.qa.visualReview.comparison?.layoutVerified === false">
           De AI herkende de indeling van de diensten niet betrouwbaar. De
           voorkeur is genegeerd.
+        </p>
+        <p v-else-if="p.qa.visualReview.comparison?.consistent === false">
+          De voorkeur veranderde bij het omwisselen van de ontwerpen.
+        </p>
+        <p v-else-if="p.qa.visualReview.comparison?.reverse">
+          De indeling en voorkeur zijn in beide volgordes bevestigd.
         </p>
         <p v-if="p.qa.visualReview.candidatePassed === false">
           Alternatief afgekeurd bij de technische controles.

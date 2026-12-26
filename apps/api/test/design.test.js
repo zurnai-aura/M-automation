@@ -183,13 +183,20 @@ test("concept review fixes brand and content, requires layout recognition and re
   const old = JSON.stringify({ ...direction, ...copy });
   const read = (name) => readFile(root + "/src/" + name, "utf8");
   const sheet = root + "/qa/review.jpg";
-  for (const [swap, columns, selected] of [
+  for (const [swap, columns, selected, mode] of [
+    [false, "B", false, "position"],
+    [true, "A", false, "wrong-layout"],
+    [false, "B", false, "limit"],
+    [true, "A", false, "same"],
     [false, "A", false],
     [true, "unknown", false],
     [true, "A", true],
     [false, "B", true],
   ]) {
     await writeFile(sheet, "before");
+    const crop = root + "/qa/concept.jpg";
+    await writeFile(crop, "baseline crop");
+    let comparisons = 0;
     for (const [name, value] of Object.entries({
       "design.json": old,
       "index.html": "old html",
@@ -198,9 +205,15 @@ test("concept review fixes brand and content, requires layout recognition and re
       await writeFile(root + "/src/" + name, value);
     const qa = await reviewDesign(
       root,
-      { passed: true },
+      { passed: true, serviceLayout: "rows" },
       async (_, review) => {
-        const proposed = review.images.length === 1;
+        const proposed = !!review.schema.properties.change;
+        const reverse = !proposed && comparisons++ === 1;
+        if (!proposed)
+          assert.deepEqual(
+            review.images.map((b) => b.toString()),
+            swap !== reverse ? ["reverse"] : ["forward"],
+          );
         if (proposed) {
           assert.deepEqual(review.schema.properties.palette.enum, ["ink"]);
           assert.deepEqual(review.schema.properties.composition.enum, [
@@ -218,22 +231,42 @@ test("concept review fixes brand and content, requires layout recognition and re
                   change: "concept",
                   intro: "injected",
                 }
-              : { winner: swap ? "A" : "B", columns }),
+              : {
+                  winner: swap !== (reverse && mode !== "position") ? "A" : "B",
+                  columns:
+                    reverse && mode !== "wrong-layout"
+                      ? swap
+                        ? "B"
+                        : "A"
+                      : columns,
+                }),
           }),
         };
       },
-      async () => {
+      async (prior) => {
         const changed = (await read("design.json")) !== old;
+        if (changed) {
+          assert.equal(prior.toString(), "baseline crop");
+          for (const order of ["forward", "reverse"])
+            await writeFile(root + "/qa/" + order + ".jpg", order);
+        }
+        await writeFile(crop, changed ? "candidate crop" : "baseline crop");
         await writeFile(sheet, changed ? "after" : "before");
         if (changed) {
           assert.equal(JSON.parse(await read("design.json")).intro, copy.intro);
           assert.match(await read("index.html"), /hero split/);
         }
-        return { passed: true, checks: [] };
+        return {
+          passed: true,
+          checks: [],
+          serviceLayout: changed && mode !== "same" ? "columns" : "rows",
+        };
       },
       swap,
       brief,
+      mode === "limit" ? 2 : 3,
     );
+    assert.equal(comparisons, ["same", "limit"].includes(mode) ? 1 : 2);
     assert.equal(qa.visualReview.selected, selected ? "candidate" : "original");
     assert.equal((await read("design.json")) === old, !selected);
     assert.equal((await read("index.html")) === "old html", !selected);
@@ -264,4 +297,28 @@ test("owner palette and photo position constrain both concepts without adding an
   assert.deepEqual(conceptOptions(noPhoto.design, brief).composition, [
     "split",
   ]);
+});
+
+test("desktop service layout uses visible non-overlapping geometry", async () => {
+  const { serviceLayout } = await import("../src/production/browser-qa.js");
+  const boxes = [0, 1, 2].map((i) => ({
+    x: i * 240,
+    y: 15,
+    width: 220,
+    height: 100,
+  }));
+  assert.equal(serviceLayout(boxes), "columns");
+  assert.equal(
+    serviceLayout(boxes.map((b, i) => ({ ...b, x: 0, y: i * 110 }))),
+    "rows",
+  );
+  assert.equal(serviceLayout(boxes.slice(1)), "unknown");
+  assert.equal(
+    serviceLayout(boxes.map((b) => ({ ...b, width: 0 }))),
+    "unknown",
+  );
+  assert.equal(
+    serviceLayout(boxes.map((b) => ({ ...b, width: 260 }))),
+    "unknown",
+  );
 });
