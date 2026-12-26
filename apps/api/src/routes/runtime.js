@@ -1,3 +1,4 @@
+import { freeBrief } from "../production/design/free.js";
 import { designBrief } from "../production/design/composer.js";
 import { requireOwner } from "../ai/runtime/owner-auth.js";
 import { Router } from "express";
@@ -120,8 +121,15 @@ export function runtimeRouter(store, config) {
       "visualReview",
       "reviewProjectId",
       "compareConcepts",
+      "freeDesign",
+      "image",
     ]);
     const reviewOnly = req.body.reviewProjectId !== undefined;
+    if (
+      req.body.freeDesign === true &&
+      (reviewOnly || req.body.compareConcepts)
+    )
+      throw new HttpError(400, "Free designs use independent review");
     const projectId = reviewOnly ? req.body.reviewProjectId : randomUUID();
     const previous =
       reviewOnly &&
@@ -131,17 +139,58 @@ export function runtimeRouter(store, config) {
           (p) =>
             p.id === projectId &&
             p.kind === "custom-static" &&
-            p.brief.id === "design" &&
-            p.currentRevision,
+            ["design", "free"].includes(p.brief.id) &&
+            (p.currentRevision ||
+              (p.brief.id === "free" &&
+                p.status === "failed" &&
+                p.nextRevision)),
         );
     if (reviewOnly && (!previous || req.body.brief))
       throw new HttpError(409, "Verified design required");
+    let sourceHash = previous?.manifestHash;
+    const recover = reviewOnly && !previous.currentRevision;
+    if (recover) {
+      const last = store
+        .read()
+        .ai.runtime.tasks.find(
+          (t) => t.id === previous.latestTaskId && t.projectId === projectId,
+        );
+      const verified = last?.events.findLast(
+        (e) => e.kind === "independent-verification",
+      )?.detail?.passed;
+      if (!verified || req.body.visualReview)
+        throw new HttpError(
+          409,
+          "Only a previously checked local draft can be rebuilt",
+        );
+      const prior = path.join(
+        projectPath(projectId),
+        "revision-" + previous.nextRevision,
+      );
+      const manifest = await customManifest(prior);
+      const script = await readFile(path.join(prior, "src/app.js"));
+      if (
+        !script.equals(
+          await readFile(
+            new URL("../production/restaurant/app.js", import.meta.url),
+          ),
+        )
+      )
+        throw new HttpError(409, "Local controls changed");
+      sourceHash = manifest.hash;
+    }
     const brief = reviewOnly
       ? { ...previous.brief }
-      : designBrief(req.body.brief);
+      : req.body.freeDesign === true
+        ? freeBrief(req.body.brief, req.body.image)
+        : designBrief(req.body.brief);
+    if (brief.id === "free" && req.body.compareConcepts)
+      throw new HttpError(400, "Free designs use independent review");
     brief.compareConcepts = req.body.compareConcepts === true;
     brief.visualReview =
-      reviewOnly || brief.compareConcepts || req.body.visualReview === true;
+      (reviewOnly && brief.id === "design") ||
+      brief.compareConcepts ||
+      req.body.visualReview === true;
     const result = await engine.start({
       workflow: "custom-static-website",
       projectId,
@@ -149,7 +198,7 @@ export function runtimeRouter(store, config) {
       brief,
       revision: reviewOnly,
       reviewOnly,
-      ...(reviewOnly && { sourceHash: previous.manifestHash }),
+      ...(reviewOnly && { sourceHash, recover }),
       feedback: null,
       routing: {
         gateway: "ollama",

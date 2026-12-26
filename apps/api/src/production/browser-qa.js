@@ -1,3 +1,5 @@
+import { measureFreePage } from "./design/free-quality.js";
+import { checkFreeCopy } from "./design/free.js";
 import { makeReviewSheet } from "./design/reviewer.js";
 import { measureDesign, designChecks } from "./design/quality.js";
 import { chromium } from "playwright";
@@ -106,6 +108,37 @@ export async function inspectWebsite(
       }
       await page.setViewportSize({ width: 1440, height: 1000 });
     }
+    if (brief.id === "free") {
+      const visible = await page.locator("body").innerText();
+      const normalize = (x) => x.toLowerCase().replace(/\s+/g, " ").trim();
+      const contains = (value) => normalize(visible).includes(normalize(value));
+      check(
+        "free-content",
+        [brief.name, ...brief.services].every(contains) &&
+          (await page.locator('a[href="#contact"]:not(nav a)').count()) > 0,
+      );
+      check(
+        "free-copy",
+        checkFreeCopy(visible, brief) &&
+          Object.values(brief.copy ?? {}).every(contains),
+      );
+      for (const width of [1440, 820, 390, 320]) {
+        await page.setViewportSize({ width, height: 900 });
+        const metrics = await page.evaluate(measureFreePage);
+        check(
+          "free-layout",
+          !metrics.wrap &&
+            !metrics.contrast.length &&
+            !metrics.overflow &&
+            metrics.heading &&
+            metrics.contact &&
+            !metrics.small.length &&
+            (brief.image === "none" || metrics.photo),
+          metrics,
+        );
+      }
+      await page.setViewportSize({ width: 1440, height: 1000 });
+    }
     const h1 = await page.locator("h1").allTextContents();
     check(
       "brief-headline",
@@ -208,19 +241,31 @@ export async function inspectWebsite(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
-    if (brief.id === "design" || brief.designKit === "seasonal")
+    if (
+      brief.id === "design" ||
+      brief.id === "free" ||
+      brief.designKit === "seasonal"
+    )
       await page.reload({ waitUntil: "load" });
     const actionCenter = () =>
-      page.locator(".hero .action").evaluate((el) => {
-        const rect = el.getBoundingClientRect();
-        return [
-          rect.left + scrollX + rect.width / 2,
-          rect.top + scrollY + rect.height / 2,
-          Math.round(rect.width),
-          Math.round(rect.height),
-        ];
-      });
-    const centers = brief.visualReview ? [await actionCenter()] : [];
+      page
+        .locator(
+          brief.id === "free"
+            ? 'a[href="#contact"]:not(nav a)'
+            : ".hero .action",
+        )
+        .first()
+        .evaluate((el) => {
+          const rect = el.getBoundingClientRect();
+          return [
+            rect.left + scrollX + rect.width / 2,
+            rect.top + scrollY + rect.height / 2,
+            Math.round(rect.width),
+            Math.round(rect.height),
+          ];
+        });
+    const centers =
+      brief.visualReview && !failures.length ? [await actionCenter()] : [];
     let services;
     if (brief.compareConcepts) {
       const boxes = await page
@@ -286,12 +331,13 @@ export async function inspectWebsite(
         fullPage: true,
       });
     }
-    if (brief.id === "design")
+    if (brief.id === "design" || brief.id === "free")
       await page.screenshot({
         path: path.join(qa, "mobile.png"),
         fullPage: true,
       });
-    if (brief.visualReview) centers.push(await actionCenter());
+    if (brief.visualReview && !failures.length)
+      centers.push(await actionCenter());
     const toggle = page.getByTestId("menu-toggle");
     await toggle.click({ timeout: 3000 });
     check(
@@ -329,7 +375,11 @@ export async function inspectWebsite(
         .locator("img")
         .evaluateAll((images) => images.every((i) => i.hasAttribute("alt"))),
     );
-    if (brief.id !== "design" && brief.designKit !== "seasonal")
+    if (
+      brief.id !== "design" &&
+      brief.id !== "free" &&
+      brief.designKit !== "seasonal"
+    )
       await page.screenshot({
         path: path.join(qa, "mobile.png"),
         fullPage: true,

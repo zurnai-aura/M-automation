@@ -68,3 +68,77 @@ test("platform Chromium QA independently validates interaction, screenshots and 
   assert.ok(wrong.failures.some((f) => f.name === "stale-form-error"));
   assert.ok(wrong.failures.some((f) => f.name === "brief-headline"));
 });
+
+test("free HTML has no prescribed hero selector and rejects mobile-only clipping or missing copy", async (t) => {
+  const { freeBrief, freeSource } =
+    await import("../src/production/design/free.js");
+  const { readFile } = await import("node:fs/promises");
+  const dir = path.join(process.cwd(), ".local/browser-test-" + randomUUID());
+  await mkdir(dir, { recursive: true });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const brief = {
+    ...freeBrief({
+      name: "Vonk",
+      industry: "Glas",
+      headline: "Licht in huis",
+      services: ["A", "B", "C"],
+      style: "strak",
+      copy: { intro: "Breng je eigen ontwerp." },
+    }),
+    visualReview: true,
+  };
+  const html = freeSource(
+    brief,
+    "index.html",
+    '<header>Vonk [[NAV]]</header><main><h1>Licht in huis</h1><a href="#contact">Schrijf ons</a><p>Breng je eigen ontwerp.</p><div id="services">A B C</div><aside id="story">Het atelier</aside><section id="contact">[[FORM]]</section></main>',
+  );
+  const js = await readFile(
+    new URL("../src/production/restaurant/app.js", import.meta.url),
+  );
+  let css = freeSource(
+    brief,
+    "style.css",
+    "body{font:16px Arial}label{display:block}input,textarea{font:inherit}",
+  );
+  const server = http.createServer((req, res) => {
+    if (req.url.endsWith(".js"))
+      return res
+        .writeHead(200, { "content-type": "application/javascript" })
+        .end(js);
+    if (req.url.endsWith(".css"))
+      return res.writeHead(200, { "content-type": "text/css" }).end(css);
+    res.writeHead(200, { "content-type": "text/html" }).end(html);
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+  const url = "http://127.0.0.1:" + server.address().port + "/index.html";
+  const good = await inspectWebsite(url, dir, brief);
+  assert.equal(good.passed, true, JSON.stringify(good.failures));
+  assert.equal(good.checks.filter((f) => f.name === "free-layout").length, 4);
+  assert.ok((await readFile(path.join(dir, "qa/review.jpg"))).length > 1000);
+  const { freeCorrections } =
+    await import("../src/production/design/free-quality.js");
+  css +=
+    "@media(max-width:400px){h1{overflow-wrap:anywhere;width:84px;font-size:56px;color:#fafa00}}";
+  const broken = await inspectWebsite(url, dir, brief);
+  assert.ok(
+    broken.failures.some(
+      (f) => f.detail?.wrap?.word === "Licht" && f.detail.contrast.length,
+    ),
+  );
+  css += freeCorrections(broken.failures);
+  const repaired = await inspectWebsite(url, dir, brief);
+  assert.equal(repaired.passed, true, JSON.stringify(repaired.failures));
+  css += "@media(max-width:330px){h1{width:600px}}";
+  const bad = await inspectWebsite(url, dir, {
+    ...brief,
+    copy: { intro: "Something else" },
+  });
+  assert.ok(bad.failures.some((f) => f.name === "free-copy"));
+  assert.ok(
+    bad.failures.some(
+      (f) =>
+        f.name === "free-layout" && f.detail.width === 320 && f.detail.overflow,
+    ),
+  );
+});

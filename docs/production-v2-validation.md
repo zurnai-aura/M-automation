@@ -131,3 +131,21 @@ De tweede proef gebruikte één beeld met links A en rechts B. Elke helft bevat 
 | Atelier Linde | A, daarna B | 2/2 | 43/43 | 28,0 s |
 
 Beide alternatieven zijn geselecteerd voor eigenaarscontrole. Beide hadden dienstenkolommen. De proef sluit een systematische voorkeur voor kolommen niet uit. De controlevraag over kolommen kan die voorkeur zelf beïnvloeden. Test daarom vervolgens met onafhankelijke menselijke voorkeuren en andere visuele verschillen. Controleer bij Atelier Linde vooral of de schreefloze titel nog past bij de gevraagde klassieke uitstraling.
+
+## Vrije HTML en CSS voor drie fictieve bedrijven
+
+De lokale taalmodellen kregen een briefing, drie dienstnamen, geredigeerde dienstteksten en een korte bedrijfstekst. Er is geen specifieke HTML of CSS per bedrijf meegegeven. De host voegde onder andere de interacties, metadata, veiligheidsregels en gerichte correcties toe. De twee foto's kwamen uit de bestaande beeldbibliotheek. Qwen3 4B Instruct schreef HTML en CSS. Qwen3-VL 4B beoordeelde de eerste technisch geslaagde screenshots. De daaropvolgende technische hercontrole gebruikte geen model.
+
+| Proef | Gegenereerde opening | Laatste generatie | Lokale hercontrole | Eindresultaat |
+| --- | --- | ---: | ---: | --- |
+| Kader | Kop, contactlink en brede architectuurfoto binnen een artikel | 56,3 s | 2,1 s | 23/23 |
+| Tijm | Beeld en titel in een grid, op mobiel gestapeld na herstel | 69,5 s | 4,9 s | 23/23 |
+| Spaak | Titel in de navigatiebalk en een CSS-illustratie zonder foto | 98,6 s | 3,2 s | 23/23 |
+
+De tijden zijn afzonderlijke uitvoeringen. De totaalkosten over de ontwikkeling omvatten 38 lokale modelaanroepen en USD 0 aan API-gebruik. De runtime registreerde tien generatietaken en vijf technische hercontroles. Zeven generatietaken en twee hercontroles eindigden met een fout, inclusief eerdere ontwikkelversies. Dit is geen representatieve steekproef van de uiteindelijke versie. Engineering, tekstredactie, lokaal energieverbruik, hardware en eigenaarscontrole zitten niet in de API-kosten.
+
+De proeven brachten problemen aan het licht met dubbele hoofdtitels, ontbrekende formuliermarkeringen, CSS-bronnen, een gekopieerde stijlinstructie en een ongefundeerde prijsbelofte. De eindproeven gebruikten daarom geredigeerde tekst. Bij Spaak corrigeerde het model mobiele overloop. De opslag mislukte doordat fotoverwijzingen tussen projecten werden gedeeld. Na isolatie van de bestandslijsten zijn de bronbestanden opnieuw gebouwd en getest. De oudere dubbele fotovermelding wordt alleen geaccepteerd als de exacte oude hash met de huidige bestanden reproduceerbaar is.
+
+De eerste controles misten een woordbreuk in de titel van Tijm. Chromium meet nu tekstregels per woord. De reparatie zette de smalle tweekolomsweergave om naar een gestapelde opening. Het woord bleef heel bij de visuele hercontrole. De contactlinks van de drie eindversies werkten op 1440 en 390 pixels. De previews blijven lokaal en vereisen goedkeuring.
+
+**Ontwerpoordeel.** De drie openingsstructuren verschillen. Alle drie gebruiken gecentreerde hoofdtitels en verticaal gestapelde diensten. Kader mist de gevraagde asymmetrie. Tijm heeft een passende kleurstelling, maar mist de gevraagde boog en de foto staat links. Spaak toont een eenvoudige oranje ring in plaats van een overtuigend geel wiel. De AI-kritiek herhaalde algemene opmerkingen over tekstgrootte. Deze resultaten zijn bruikbaar als eerste concepten. Toets verder op trouw aan de briefing en typografische variatie voordat deze workflow commercieel wordt aangeboden.

@@ -1,3 +1,5 @@
+import { freeCorrections } from "./design/free-quality.js";
+import { freeMessages, freeSource, auditFree } from "./design/free.js";
 import { reviewDesign } from "./design/reviewer.js";
 import {
   composeDesign,
@@ -77,6 +79,20 @@ async function readCustomSources(directory) {
     }),
   );
 }
+// Early free-mode drafts could list the same photo pair twice. Accept that
+// exact legacy representation only if every newly read byte still matches.
+export function matchesSource(manifest, hash, brief) {
+  if (manifest.hash === hash) return true;
+  if (brief.id !== "free" || brief.image === "none") return false;
+  const pair = manifest.files.slice(-2);
+  if (pair[0]?.path !== "src/cover.jpg" || pair[1]?.path !== "dist/cover.jpg")
+    return false;
+  return (
+    createHash("sha256")
+      .update(JSON.stringify([...manifest.files, ...pair]))
+      .digest("hex") === hash
+  );
+}
 export async function customManifest(directory) {
   const files = [];
   const brief = JSON.parse(
@@ -85,7 +101,9 @@ export async function customManifest(directory) {
   let names =
     brief.designKit === "seasonal"
       ? [...exportFiles, "src/dish.jpg", "dist/dish.jpg"]
-      : exportFiles;
+      : [...exportFiles];
+  if (brief.id === "free" && brief.image !== "none")
+    names.push("src/cover.jpg", "dist/cover.jpg");
   if (brief.id === "design") {
     const design = JSON.parse(
       await readFile(path.join(directory, "src/design.json"), "utf8"),
@@ -215,6 +233,8 @@ export function customWorkflow(store, config) {
           file.content.length < 10
         )
           throw new HttpError(403, "Unapproved source file");
+        if (task?.brief.id === "free")
+          file.content = freeSource(task.brief, file.path, file.content);
         const f = path.join(src, file.path);
         try {
           if ((await lstat(f)).isSymbolicLink())
@@ -277,7 +297,14 @@ export function customWorkflow(store, config) {
         }
         if (p.kind !== "custom-static")
           throw new HttpError(409, "Cannot overwrite a legacy project");
-        previous = p.currentRevision;
+        if (
+          task.recover &&
+          s.production.projects.filter(
+            (row) => row.currentRevision || row.status !== "failed",
+          ).length >= 25
+        )
+          throw new HttpError(409, "Project cap reached");
+        previous = task.recover ? p.nextRevision : p.currentRevision;
         p.nextRevision++;
         revision = p.nextRevision;
         p.status = "running";
@@ -330,9 +357,9 @@ export function customWorkflow(store, config) {
             `revision-${previous}`,
           );
           const manifest = await customManifest(prior);
-          if (manifest.hash !== task.sourceHash)
+          if (!matchesSource(manifest, task.sourceHash, task.brief))
             throw new HttpError(409, "Source changed since QA");
-          sources.push("design.json");
+          if (task.brief.id === "design") sources.push("design.json");
           if (manifest.files.some((f) => f.path === "src/cover.jpg"))
             sources.push("cover.jpg");
         }
@@ -363,6 +390,22 @@ export function customWorkflow(store, config) {
           path.join(directory, "README.md"),
           "# Local design study\n\nOllama selects design components and copy. See src/design.json. Local illustration if available. Node 24: npm run build, then npm start. Contact runs locally only.\n",
         );
+      if (task.brief.id === "free") {
+        if (!task.reviewOnly)
+          await copyFile(
+            new URL("./restaurant/app.js", import.meta.url),
+            path.join(directory, "src/app.js"),
+          );
+        if (!task.reviewOnly && task.brief.image !== "none")
+          await copyFile(
+            new URL("./design/" + task.brief.image + ".jpg", import.meta.url),
+            path.join(directory, "src/cover.jpg"),
+          );
+        await writeFile(
+          path.join(directory, "README.md"),
+          "# Free design study\n\nModel-written HTML body and CSS. Host provides document metadata, local controls and interaction script. Synthetic demo only. Node 24: npm run build, then npm start.\n",
+        );
+      }
       const previousBrief =
         task.revision && previous && task.brief.quoteBase
           ? JSON.parse(
@@ -382,6 +425,7 @@ export function customWorkflow(store, config) {
         revision,
         projectId: task.projectId,
         design: task.brief.id === "design",
+        freeDesign: task.brief.id === "free",
         revisionFiles:
           !task.reviewOnly &&
           task.brief.designKit !== "seasonal" &&
@@ -395,6 +439,7 @@ export function customWorkflow(store, config) {
     scopeTools(definitions, context) {
       if (!context.targetFile) return definitions;
       const tools = structuredClone(definitions);
+      if (context.freeDesign) tools[0].function.bodyOnly = true;
       if (context.design)
         tools[0].function.outputSchema = context.previousDesign
           ? rewriteSchema
@@ -405,6 +450,13 @@ export function customWorkflow(store, config) {
       return tools;
     },
     async messages(task, context, errors) {
+      if (context.freeDesign)
+        return freeMessages(
+          task.brief,
+          context,
+          await readCustomSources(context.directory),
+          errors,
+        );
       if (task.brief.id === "design") {
         context.targetFile = "index.html";
         context.design = true;
@@ -650,6 +702,21 @@ export function customWorkflow(store, config) {
         originalConcept,
         signal: context.signal,
       });
+      const cssRepair =
+        context.freeDesign && !repaired && freeCorrections(qa.failures ?? []);
+      if (cssRepair) {
+        const original = sources.find((f) => f.path === "style.css").content;
+        const css = cssRepair;
+        await writeFile(
+          path.join(context.directory, "src/style.css"),
+          original + "\n" + css + "\n",
+        );
+        const verified = await this.verify(task, context, true);
+        return {
+          ...verified,
+          adjustments: { before: qa.failures, css, retested: true },
+        };
+      }
       if (context.design && !repaired && !qa.passed) {
         const css = correctionCSS(qa.failures);
         if (css) {
@@ -675,6 +742,10 @@ export function customWorkflow(store, config) {
       return { ...qa, syntax, build };
     },
     async review(task, context, qa, ask, remainingSteps) {
+      if (context.freeDesign) {
+        if (remainingSteps < 1) return { ...qa, auditSkipped: "step-limit" };
+        return auditFree(context.directory, qa, ask);
+      }
       return reviewDesign(
         context.directory,
         qa,

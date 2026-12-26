@@ -3,6 +3,9 @@ import { ref, onMounted, onUnmounted } from "vue";
 import { request } from "../api.js";
 const ownerKey = ref("");
 const visualReview = ref("detail");
+const freeDesign = ref(false),
+  photo = ref("none"),
+  audit = ref(true);
 const design = ref({
   name: "",
   industry: "",
@@ -21,9 +24,12 @@ const design = ref({
 });
 async function generateDesign() {
   const result = await act("/design", {
-    brief: design.value,
-    visualReview: visualReview.value !== "off",
-    compareConcepts: visualReview.value === "concept",
+    brief: freeDesign.value
+      ? { ...design.value, palette: "", position: "" }
+      : design.value,
+    ...(freeDesign.value && { freeDesign: true, image: photo.value }),
+    visualReview: freeDesign.value ? audit.value : visualReview.value !== "off",
+    compareConcepts: !freeDesign.value && visualReview.value === "concept",
     requestId: newId(),
   });
   if (result)
@@ -232,11 +238,30 @@ onUnmounted(() => clearInterval(timer));
     <article>
       <h3>Website uit een briefing</h3>
       <p>
-        Gebruik fictieve bedrijfsgegevens. Ollama kiest lokaal de opmaak,
-        kleuren, tekst en een passend beeld uit de bibliotheek. De engine
-        controleert vier schermbreedtes.
+        Gebruik fictieve bedrijfsgegevens. De engine controleert vier
+        schermbreedtes.
       </p>
       <form @submit.prevent="generateDesign">
+        <label
+          >Ontwerpmethode<select v-model="freeDesign">
+            <option :value="false">Ontwerp met componenten</option>
+            <option :value="true">Vrije HTML en CSS</option>
+          </select></label
+        >
+        <template v-if="freeDesign">
+          <p>
+            Het lokale model schrijft de pagina en de CSS. Beschrijf de
+            compositie, kleuren en typografie in de briefing. Het menu en het
+            testformulier gebruiken vaste lokale interacties.
+          </p>
+          <label
+            >Beeld<select v-model="photo">
+              <option value="none">Zonder foto</option>
+              <option value="architecture">Architectuur</option>
+              <option value="floral">Boeket</option>
+            </select></label
+          >
+        </template>
         <div class="inputs">
           <label
             >Bedrijfsnaam<input
@@ -256,7 +281,7 @@ onUnmounted(() => clearInterval(timer));
               required
               maxlength="72"
           /></label>
-          <label
+          <label v-if="!freeDesign"
             >Kleurenpalet<select v-model="design.palette">
               <option value="">Laat de AI kiezen</option>
               <option value="ink">Neutraal</option>
@@ -266,7 +291,7 @@ onUnmounted(() => clearInterval(timer));
               <option value="blush">Roze</option>
             </select></label
           >
-          <label
+          <label v-if="!freeDesign"
             >Foto op desktop (indien aanwezig)<select v-model="design.position">
               <option value="">Laat de AI kiezen</option>
               <option value="beside">Naast de tekst</option>
@@ -312,7 +337,11 @@ onUnmounted(() => clearInterval(timer));
             }}<input v-model.trim="design.copy[key]" maxlength="200"
           /></label>
         </details>
-        <label
+        <label v-if="freeDesign"
+          ><input type="checkbox" v-model="audit" />Lokale beeldkritiek na de
+          browsercontrole</label
+        >
+        <label v-else
           >Lokale beeldcontrole
           <select v-model="visualReview">
             <option value="off">Alleen browsercontroles</option>
@@ -320,7 +349,7 @@ onUnmounted(() => clearInterval(timer));
             <option value="concept">Twee ontwerpconcepten vergelijken</option>
           </select>
         </label>
-        <small v-if="visualReview !== 'off'"
+        <small v-if="!freeDesign && visualReview !== 'off'"
           >Maximaal {{ visualReview === "concept" ? "drie" : "twee" }} extra
           lokale modelaanroepen.</small
         >
@@ -402,7 +431,7 @@ onUnmounted(() => clearInterval(timer));
         {{ p.qa.adjustments.before.length }} meetproblemen.
       </p>
       <button
-        v-if="p.brief.id !== 'design'"
+        v-if="!['design', 'free'].includes(p.brief.id)"
         :disabled="
           busy ||
           data.emergencyStop ||
@@ -414,7 +443,7 @@ onUnmounted(() => clearInterval(timer));
         Verwerk benchmarkrevisie
       </button>
       <button
-        v-else-if="p.currentRevision"
+        v-else-if="p.brief.id === 'design' && p.currentRevision"
         :disabled="
           busy ||
           data.emergencyStop ||
@@ -443,6 +472,22 @@ onUnmounted(() => clearInterval(timer));
       >
         Vergelijk met een nieuw concept (max. 3 lokale aanroepen)
       </button>
+      <button
+        v-if="p.brief.id === 'free' && p.currentRevision"
+        :disabled="
+          busy ||
+          data.emergencyStop ||
+          !data.activePolicyId ||
+          data.tasks.some((t) => ['queued', 'running'].includes(t.status))
+        "
+        @click="act('/design', { requestId: newId(), reviewProjectId: p.id })"
+      >
+        Opnieuw testen en herstellen zonder AI
+      </button>
+      <p v-if="p.qa?.auditSkipped">
+        Geen modelstap meer beschikbaar voor de beeldkritiek. Handmatige
+        controle nodig.
+      </p>
       <div v-if="p.qa?.visualReview">
         <h4>Visuele beoordeling · {{ p.qa.visualReview.critique.model }}</h4>
         <p>{{ p.qa.visualReview.critique.observation }}</p>
@@ -487,7 +532,10 @@ onUnmounted(() => clearInterval(timer));
         <p v-if="p.qa.visualReview.comparison">
           {{ p.qa.visualReview.comparison.observation }}
         </p>
-        <p>
+        <p v-if="p.brief.id === 'free'">
+          Vrij ontwerp · controleer de beeldkritiek zelf voor oplevering.
+        </p>
+        <p v-else>
           {{
             p.qa.visualReview.selected === "candidate"
               ? "Aangepast ontwerp geselecteerd"

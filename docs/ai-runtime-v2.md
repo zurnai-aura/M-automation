@@ -104,3 +104,23 @@ De eerste lokale beeldoproep kiest een andere compositie en dienstenindeling, me
 Het alternatief blijft alleen staan als het beide keren wint en beide classificaties met de browser overeenkomen. Bij een onduidelijke meting, een mislukte technische test of een ontbrekende derde stap kan het alternatief niet winnen. De metingen en omgekeerde beoordeling staan in `qa.visualReview.comparison` onder `layouts` en `reverse`. De volgorde in `layouts` geldt voor de eerste beoordeling. `consistent` controleert de voorkeur, `layoutVerified` de herkenning. Twee gelijke voorkeuren zijn geen onafhankelijke bevestiging van ontwerpkwaliteit.
 
 Bij een geslaagde technische vergelijking kun je de twee screenshots vanuit het project openen. De lokale previewserver accepteert daarvoor alleen de actuele private previewlink en de bestanden `before.jpg` en `candidate.jpg`. Een volgende revisie vervangt de previewlink. Controleer zelf de briefing, tekst en beeldkeuze vóór goedkeuring.
+
+## Vrije HTML en CSS
+
+Kies in AI-infrastructuur bij **Website uit een briefing** de ontwerpmethode **Vrije HTML en CSS**. Vul een fictieve bedrijfsnaam, sector, hoofdtitel, drie diensten en art direction in. Je kunt eigen tekst en een lokaal beeld opgeven. Schrijf expliciet hoe de informatie en het beeld op de pagina moeten staan. Controleer de tekst op feiten, taal en commerciële claims.
+
+Via `POST /api/ai/runtime/design` stuur je `freeDesign: true`, een unieke `requestId`, `brief`, optioneel `image` (`architecture`, `floral` of `none`) en `visualReview: true` voor beeldkritiek. De vaste paletten, fotoposities en conceptvergelijking horen bij de componentenmodus. Een vrije briefing geeft de stijl in woorden op.
+
+Het lokale model schrijft eerst HTML voor de inhoud van de pagina en daarna een eigen stylesheet op basis van die HTML. Het kiest zelf de structuur, classes en CSS. De engine voegt documentmetadata, lokale menubediening, een testformulier en eventuele foto toe. De bronbestanden staan in de privérevisie onder `src`. Deze route gebruikt geen `design.json` of `system.css`. De engine bewaakt de overgenomen teksten, normaliseert herkenbare koppen en koppelt de bediening aan de gegenereerde pagina. Het formulier verstuurt niets.
+
+Chromium controleert onder meer de hoofdtitel, interne links, het formulier, het mobiele menu, de aanwezigheid van de aangeleverde tekst en de indeling op 320, 390, 820 en 1440 pixels. De engine kan meetbare problemen met tekstgrootte en contrast op effen achtergronden via gerichte CSS herstellen en testen. Overige fouten gaan binnen de bestaande staplimiet terug naar het model. De optionele lokale beeldkritiek gebruikt één extra modelstap en is adviserend. Bij een opgebruikt stappenbudget verschijnt een melding. Deze modus heeft geen automatische A/B-keuze.
+
+De reproduceerbare test gebruikt de actieve lokale policy, telt mee voor het dagbudget en maakt echte lokale testprojecten aan. Start de API en lokale modellen volgens de bestaande instructies. Kies één of meer namen.
+
+```sh
+node scripts/benchmark-free-design.mjs Kader Tijm Spaak
+```
+
+Houd vier stappen per project beschikbaar bij de ingebruikname. De tests zijn geen volledige toegankelijkheidsaudit. De controle op prijstaal en gelekte ontwerpinstructies is een beperkte tekstfilter. Publicatie en levering blijven afhankelijk van controle door de eigenaar.
+
+Gebruik **Opnieuw testen en herstellen zonder AI** voor een nieuwe lokale revisie van een gecontroleerd vrij ontwerp. Dezelfde ontwerproute accepteert hiervoor `reviewProjectId` en een nieuwe `requestId`. De engine controleert de bronhash, bouwt opnieuw en meet ook titelwoorden die op kleine schermen over meerdere regels breken. Bij een mislukte afwerking van een eerste concept is via de API herstel mogelijk als de laatste onafhankelijke controle is geslaagd, de bestanden compleet zijn en de lokale interactiecode nog overeenkomt. De hercontrole verbruikt geen modelaanroep. De nieuwe revisie heeft eigen screenshots en moet apart worden goedgekeurd.

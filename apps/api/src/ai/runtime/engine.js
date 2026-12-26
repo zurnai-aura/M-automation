@@ -94,7 +94,11 @@ export function createAgentEngine(store, config, gateway) {
             },
             maxSteps - steps,
           );
-          await event(id, "visual-review", qa.visualReview);
+          await event(
+            id,
+            "visual-review",
+            qa.visualReview ?? { skipped: qa.auditSkipped },
+          );
         }
         checkPolicy();
         await workflow.finalize(task, context, qa);
@@ -124,8 +128,12 @@ export function createAgentEngine(store, config, gateway) {
           };
           s.ai.runtime.benchmarks.push({
             taskId: id,
-            modelId: modelId || qa.visualReview.critique.model,
-            category: task.reviewOnly ? "vision" : task.routing.category,
+            modelId: modelId || qa.visualReview?.critique.model || "chromium",
+            category: task.reviewOnly
+              ? qa.visualReview
+                ? "vision"
+                : "browser-qa"
+              : task.routing.category,
             workflow: task.workflow,
             passed: true,
             elapsedMs: t.elapsedMs,
