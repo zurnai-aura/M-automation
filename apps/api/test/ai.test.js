@@ -290,6 +290,16 @@ test("OpenRouter adapter enforces zero price/privacy/no fallback/no tools and re
   assert.equal(payload.models, undefined);
   assert.equal(result.usage.costMicros, 0);
   assert.equal(requests[0].options.redirect, "error");
+  assert.equal(payload.reasoning, undefined);
+  await provider.complete({
+    model: free(),
+    messages: [{ role: "user", content: "synthetic" }],
+    maxTokens: 80,
+    lowReasoning: true,
+  });
+  const benchmark = JSON.parse(requests[1].options.body);
+  assert.deepEqual(benchmark.reasoning, { effort: "low" });
+  assert.deepEqual(benchmark.provider, payload.provider);
 });
 test("untrusted provider errors never expose raw bodies and missing cost is uncertain", async () => {
   const bad = new OpenRouterProvider(

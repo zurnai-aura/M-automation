@@ -171,6 +171,7 @@ export class OpenRouterProvider {
     signal,
     tools,
     toolChoice,
+    lowReasoning = false,
     routing,
   }) {
     if (
@@ -190,6 +191,7 @@ export class OpenRouterProvider {
         messages,
         max_tokens: Math.min(maxTokens, model.maxCompletionTokens || maxTokens),
         stream: false,
+        ...(lowReasoning === true ? { reasoning: { effort: "low" } } : {}),
         ...(tools ? { tools, tool_choice: toolChoice || "auto" } : {}),
         provider: routing || {
           allow_fallbacks: false,
