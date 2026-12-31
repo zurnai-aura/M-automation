@@ -1,7 +1,15 @@
 import { examples } from "./design-examples.mjs";
 import { freeBrief } from "../apps/api/src/production/design/free.js";
 import { inspectWebsite } from "../apps/api/src/production/browser-qa.js";
-import { copyFile, readFile, access } from "node:fs/promises";
+import { freeCorrections } from "../apps/api/src/production/design/free-quality.js";
+import {
+  copyFile,
+  readFile,
+  access,
+  appendFile,
+  cp,
+  writeFile,
+} from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { createServer } from "node:http";
 import path from "node:path";
@@ -25,6 +33,18 @@ for (const [image, input] of examples) {
     cwd: dir,
     env: {},
   });
+  // Keep the preview restricted even when opened directly from the offline gallery.
+  const policy =
+    "default-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'";
+  const index = dir + "/dist/index.html";
+  const page = await readFile(index, "utf8");
+  await writeFile(
+    index,
+    page.replace(
+      "<head>",
+      `<head><meta http-equiv="Content-Security-Policy" content="${policy}">`,
+    ),
+  );
   const types = {
     "/index.html": "text/html; charset=utf-8",
     "/cover.jpg": "image/jpeg",
@@ -37,8 +57,7 @@ for (const [image, input] of examples) {
       const data = await readFile(dir + "/dist" + req.url);
       res.writeHead(200, {
         "Content-Type": types[req.url],
-        "Content-Security-Policy":
-          "default-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'",
+        "Content-Security-Policy": policy,
       });
       res.end(data);
     } catch {
@@ -48,15 +67,24 @@ for (const [image, input] of examples) {
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   try {
-    const qa = await inspectWebsite(
-      "http://127.0.0.1:" + server.address().port + "/index.html",
-      dir,
-      freeBrief(input, image),
-    );
+    const inspect = () =>
+      inspectWebsite(
+        "http://127.0.0.1:" + server.address().port + "/index.html",
+        dir,
+        freeBrief(input, image),
+      );
+    let qa = await inspect();
+    const patch = freeCorrections(qa.failures ?? []);
+    if (patch && process.argv[3] === "--repair") {
+      await cp(dir + "/qa", dir + "/first-pass", { recursive: true });
+      await appendFile(dir + "/dist/style.css", "\n" + patch + "\n");
+      qa = await inspect();
+      console.log(input.name, "retested with generated layout corrections");
+    }
     console.log(
       input.name,
       qa.passed,
-      qa.failures.map((f) => f.name),
+      (qa.failures ?? []).map((f) => f.name),
     );
     if (!qa.passed) process.exitCode = 1;
   } finally {

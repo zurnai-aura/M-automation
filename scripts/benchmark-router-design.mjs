@@ -9,9 +9,10 @@ import {
 } from "../apps/api/src/production/design/free.js";
 import { mkdir, writeFile, appendFile } from "node:fs/promises";
 
-const id = "z-ai/glm-5.3:free";
-if (process.argv.length !== 3 || process.argv[2] !== "--run")
-  throw Error("Use --run for the three synthetic cases");
+import { benchmarkOptions } from "./router-design-policy.mjs";
+const { relaxed, id, maxTokens, routing } = benchmarkOptions(
+  process.argv.slice(2),
+);
 const root = ".local/router-design/" + Date.now();
 const provider = new OpenRouterProvider({
   ...readAIConfig(),
@@ -20,12 +21,19 @@ const provider = new OpenRouterProvider({
 const model = (await provider.listModels()).find(
   (m) => m.id === id && m.isFree,
 );
-const { data } = await provider.json("/endpoints/zdr", {
-  authenticate: false,
-  maxBytes: 8000000,
-});
-if (!model || !data.some((e) => e.model_id === id && e.tag === "decart/fp4"))
-  throw Error("No matching free ZDR endpoint");
+if (!model || !model.outputModalities.includes("text"))
+  throw Error("Expected a verified free text model");
+if (!relaxed) {
+  const { data } = await provider.json("/endpoints/zdr", {
+    authenticate: false,
+    maxBytes: 8000000,
+  });
+  if (!data.some((e) => e.model_id === id && e.tag === "decart/fp4"))
+    throw Error("No matching free ZDR endpoint");
+}
+await mkdir(".local/router-design", { recursive: true, mode: 0o700 });
+await mkdir(root, { mode: 0o700 });
+await writeFile(root + "/run.json", JSON.stringify({ id, maxTokens, relaxed }));
 async function checkStop() {
   const state = await (
     await fetch("http://127.0.0.1:3001/api/ai/runtime")
@@ -55,16 +63,9 @@ cases: for (const [image, input] of examples) {
       result = await provider.complete({
         model,
         messages,
-        maxTokens: 4096,
-        lowReasoning: true,
-        routing: {
-          only: ["decart/fp4"],
-          allow_fallbacks: false,
-          require_parameters: true,
-          data_collection: "deny",
-          zdr: true,
-          max_price: { prompt: 0, completion: 0, request: 0, image: 0 },
-        },
+        maxTokens,
+        lowReasoning: !relaxed,
+        routing,
       });
     } catch (error) {
       await appendFile(
@@ -72,9 +73,10 @@ cases: for (const [image, input] of examples) {
         JSON.stringify({
           name: input.name,
           file: source.path,
-
-          status: error.status,
-          uncertain: error.uncertain,
+          status:
+            error.status ??
+            (error.name === "TimeoutError" ? "timeout" : "failed"),
+          uncertain: error.uncertain ?? true,
           ms: Date.now() - start,
         }) + "\n",
       );
@@ -90,13 +92,22 @@ cases: for (const [image, input] of examples) {
       file: source.path,
       ms: Date.now() - start,
       model: result.reportedModel,
+      hasSource: Boolean(result.content.trim()),
       ...result.usage,
     };
-    console.log(metrics);
-    await appendFile(root + "/metrics.jsonl", JSON.stringify(metrics) + "\n");
-    if (result.usage.costMicros !== 0) throw Error("Unexpected cost");
+    async function record(status) {
+      console.log(metrics, status);
+      await appendFile(
+        root + "/metrics.jsonl",
+        JSON.stringify({ ...metrics, status }) + "\n",
+      );
+    }
+    if (result.usage.costMicros !== 0) {
+      await record("unexpected-cost");
+      throw Error("Unexpected cost");
+    }
     if (!result.content.trim()) {
-      console.warn(input.name, "No source returned by model");
+      await record("empty");
       process.exitCode = 1;
       continue cases;
     }
@@ -111,11 +122,12 @@ cases: for (const [image, input] of examples) {
       );
     } catch (error) {
       if (error.status !== 422) throw error;
-      console.warn(input.name, source.path, "source validation failed");
+      await record("invalid-source");
       process.exitCode = 1;
       continue cases;
     }
     source.missing = false;
     await writeFile(dir + "/" + source.path, source.content);
+    await record("saved");
   }
 }
